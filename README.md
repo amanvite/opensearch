@@ -1,4 +1,4 @@
-# Open Directory Finder
+# OpenFetch
 
 A lightweight tool for discovering publicly indexed file directories across multiple search engines.
 
