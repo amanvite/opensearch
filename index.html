@@ -3,303 +3,2098 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Open Directory Finder</title>
-    <meta name="description" content="Find direct download links for movies, TV series, books, music, software, and games.">
-    
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-
+    <title>OpenDir Finder - Direct File &amp; Archive Search</title>
+    <meta name="description" content="Auto-detecting search tool for direct downloads across books, papers, videos, music, software, and images from public archives.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="OpenDir Finder - Direct File &amp; Archive Search">
+    <meta property="og:description" content="Search books, research papers, movies, music, software, and images with direct downloads and zero tracking.">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="OpenDir Finder - Direct File &amp; Archive Search">
+    <meta name="twitter:description" content="Auto-detecting search tool for direct downloads from public archives. 100% client-side, zero tracking.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234285F4'/%3E%3Cpath d='M16 22a4 4 0 0 1 4-4h10l4 4h10a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V22z' fill='%23ffffff'/%3E%3C/svg%3E">
     <style>
         :root {
-            --google-blue: #4285F4;
-            --google-red: #EA4335;
-            --google-yellow: #FBBC05;
+            --blue: #4285F4;
+            --blue-dark: #1967d2;
+            --blue-soft: #e8f0fe;
+            --red: #EA4335;
+            --yellow: #FBBC05;
+            --green: #34A853;
+            --green-dark: #137333;
+            --green-soft: #e6f4ea;
+            --amber-soft: #fef7e0;
+            --amber-dark: #b06000;
             --text-main: #202124;
             --text-muted: #5f6368;
-            --bg-hover: #f8f9fa;
-            --border-color: #dfe1e5;
+            --bg: #ffffff;
+            --bg-subtle: #f8f9fa;
+            --bg-hover: #f1f3f4;
+            --border: #dfe1e5;
+            --shadow-focus: 0 1px 6px rgba(32, 33, 36, 0.28);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
         }
 
         body {
-            background-color: #ffffff;
+            background-color: var(--bg);
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
             color: var(--text-main);
             display: flex;
             flex-direction: column;
             min-height: 100vh;
             margin: 0;
+            -webkit-font-smoothing: antialiased;
         }
 
         .main-container {
-            flex-grow: 1;
+            flex: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding-bottom: 12vh; 
+            padding: 36px 20px 10vh;
+            transition: padding 200ms ease;
+        }
+
+        .main-container.has-results {
+            justify-content: flex-start;
+            padding-top: 28px;
+            padding-bottom: 48px;
         }
 
         .logo {
             font-size: 72px;
             font-weight: 500;
             letter-spacing: -2px;
-            margin-bottom: 30px;
+            margin: 0 0 28px;
             user-select: none;
             text-align: center;
             line-height: 1;
+            transition: font-size 200ms ease, margin 200ms ease;
         }
-        
-        .logo span:nth-child(1) { color: var(--google-blue); }
-        .logo span:nth-child(2) { color: var(--google-red); }
-        .logo span:nth-child(3) { color: var(--google-yellow); }
-        .logo span:nth-child(4) { color: var(--google-blue); }
-        
+
+        .main-container.has-results .logo {
+            font-size: 44px;
+            margin-bottom: 18px;
+        }
+
+        .logo span:nth-child(1) { color: var(--blue); }
+        .logo span:nth-child(2) { color: var(--red); }
+        .logo span:nth-child(3) { color: var(--yellow); }
+        .logo span:nth-child(4) { color: var(--blue); }
+
         .logo-sub {
             display: block;
-            font-size: 24px;
+            font-size: 22px;
             color: var(--text-muted);
-            letter-spacing: 0px;
-            margin-top: -5px;
+            letter-spacing: 0;
+            margin-top: -4px;
             font-weight: 400;
         }
 
-        .search-bar-wrapper {
-            width: 100%;
-            max-width: 740px; 
-            padding: 0 20px;
+        .main-container.has-results .logo-sub {
+            font-size: 15px;
         }
 
-        .search-row {
-            display: flex;
-            gap: 12px;
-            align-items: center;
+        .search-wrapper {
+            width: 100%;
+            max-width: 760px;
         }
-        
+
         .search-bar {
             display: flex;
-            flex-grow: 1;
             align-items: center;
-            border: 1px solid var(--border-color);
-            border-radius: 24px;
-            height: 48px;
-            padding: 0 16px 0 6px;
-            background: #fff;
-            transition: box-shadow 200ms ease-in-out, border-color 200ms ease-in-out;
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            height: 50px;
+            padding: 0 8px 0 18px;
+            background: var(--bg);
+            transition: box-shadow 180ms ease, border-color 180ms ease;
         }
-        
-        .search-bar:hover, .search-bar:focus-within {
-            box-shadow: 0 1px 6px rgba(32, 33, 36, 0.28);
+
+        .search-bar:hover,
+        .search-bar:focus-within {
+            box-shadow: var(--shadow-focus);
             border-color: transparent;
         }
 
-        .engine-btn {
-            background: transparent;
-            border: none;
-            height: 36px;
-            padding: 0 12px;
-            border-radius: 18px;
-            color: var(--text-main);
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .engine-btn:hover, .dropdown.show .engine-btn {
-            background: var(--bg-hover);
-        }
-        
         .search-input {
-            flex-grow: 1;
+            flex: 1;
+            min-width: 0;
             border: none;
             outline: none;
+            background: transparent;
+            font: inherit;
             font-size: 16px;
             color: var(--text-main);
-            padding-left: 10px;
+            padding-right: 8px;
         }
 
-        .format-btn {
-            background: #fff;
-            border: 1px solid var(--border-color);
-            border-radius: 24px;
-            height: 48px;
-            padding: 0 20px;
+        .search-input::placeholder {
+            color: #80868b;
+        }
+
+        .bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: background 140ms ease, color 140ms ease;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-hover);
             color: var(--text-main);
-            font-size: 14px;
+        }
+
+        .icon-btn.primary {
+            color: var(--blue);
+        }
+
+        .svg-icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #d2e3fc;
+            border-top-color: var(--blue);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .notice-banner {
+            margin-top: 12px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: var(--amber-soft);
+            color: var(--amber-dark);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .notice-banner.info {
+            background: var(--blue-soft);
+            color: var(--blue-dark);
+        }
+
+        .notice-action {
+            border: none;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            font-weight: 600;
+            text-decoration: underline;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .detect-bar {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 14px;
+            background: var(--bg-subtle);
+            border: 1px solid #eceef0;
+            border-radius: 14px;
+            flex-wrap: wrap;
+        }
+
+        .detect-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--text-main);
+            min-width: 0;
+            flex-wrap: wrap;
+        }
+
+        .detect-reason {
+            color: var(--text-muted);
+            font-size: 12.5px;
+        }
+
+        .cat-pills {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .cat-pill {
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text-muted);
+            font: inherit;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 130ms ease;
+        }
+
+        .cat-pill:hover {
+            color: var(--text-main);
+            border-color: #c6cacf;
+        }
+
+        .cat-pill.active {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        .results-area {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .panel {
+            border: 1px solid #eceef0;
+            border-radius: 14px;
+            background: var(--bg);
+            padding: 14px 16px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .panel-title {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-main);
             display: flex;
             align-items: center;
             gap: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
         }
 
-        .format-btn:hover, .dropdown.show .format-btn {
-            background: var(--bg-hover);
+        .badge {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--green-soft);
+            color: var(--green-dark);
         }
-        
-        .dropdown-menu {
-            font-size: 14px;
+
+        .panel-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .panel-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .sort-select {
+            font: inherit;
+            font-size: 12px;
+            color: var(--text-main);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
             border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            border: none;
-            padding: 8px 0;
-            margin-top: 6px !important;
-        }
-        
-        .dropdown-item {
-            padding: 8px 16px;
+            padding: 4px 8px;
+            cursor: pointer;
+            outline: none;
         }
 
-        .github-link {
-            display: inline-block;
-            margin-top: 40px;
+        .sort-select:focus {
+            border-color: var(--blue);
+        }
+
+        .live-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .result-card {
+            border: 1px solid #e8eaed;
+            border-radius: 12px;
+            padding: 13px 15px;
+            background: var(--bg);
+            transition: border-color 140ms ease;
+        }
+
+        .result-card:hover {
+            border-color: #d2d6dc;
+        }
+
+        .result-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .result-main {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .result-thumb {
+            width: 48px;
+            height: 60px;
+            border-radius: 7px;
+            object-fit: cover;
+            background: var(--bg-subtle);
+            border: 1px solid #eceef0;
+            flex-shrink: 0;
+        }
+
+        .result-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .result-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 1.35;
+            word-break: break-word;
+        }
+
+        .result-title a {
+            color: var(--blue-dark);
+            text-decoration: none;
+        }
+
+        .result-title a:hover {
+            text-decoration: underline;
+        }
+
+        .result-meta {
+            margin-top: 4px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 10px;
+            align-items: center;
+        }
+
+        .source-tag {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--bg-hover);
+            color: var(--text-main);
+        }
+
+        .source-tag.github {
+            background: #24292f;
+            color: #ffffff;
+        }
+
+        .source-tag.gutenberg {
+            background: var(--blue-soft);
+            color: var(--blue-dark);
+        }
+
+        .source-tag.commons {
+            background: var(--green-soft);
+            color: var(--green-dark);
+        }
+
+        .source-tag.openalex {
+            background: #f3e8fd;
+            color: #7627bb;
+        }
+
+        .source-tag.librivox {
+            background: var(--amber-soft);
+            color: var(--amber-dark);
+        }
+
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 12px;
+            border: 1px solid #c2d7fa;
+            border-radius: 999px;
+            background: var(--blue-soft);
+            color: var(--blue-dark);
+            font: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 140ms ease;
+        }
+
+        .action-btn:hover {
+            background: #d2e3fc;
+        }
+
+        .action-btn.direct {
+            background: var(--green-soft);
+            border-color: #b7dfc2;
+            color: var(--green-dark);
+        }
+
+        .action-btn.direct:hover {
+            background: #ceead6;
+        }
+
+        .files-drawer {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #f1f3f4;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .drawer-filters {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text-muted);
+            font: inherit;
+            font-size: 11.5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .filter-chip.active {
+            background: var(--text-main);
+            border-color: var(--text-main);
+            color: #ffffff;
+        }
+
+        .drawer-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .file-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 7px 10px;
+            background: var(--bg-subtle);
+            border-radius: 8px;
+        }
+
+        .file-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .file-name {
+            min-width: 0;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .file-size {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            margin-right: 2px;
+        }
+
+        .mini-btn {
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text-muted);
+            font: inherit;
+            font-size: 11.5px;
+            font-weight: 500;
+            padding: 3px 9px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 120ms ease, color 120ms ease;
+        }
+
+        .mini-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-main);
+        }
+
+        .dl-link {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: var(--green-soft);
+            color: var(--green-dark);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 120ms ease;
+        }
+
+        .dl-link:hover {
+            background: #ceead6;
+        }
+
+        .preview-box {
+            padding-top: 6px;
+            border-top: 1px solid #e8eaed;
+        }
+
+        .preview-box audio,
+        .preview-box video {
+            width: 100%;
+            max-height: 280px;
+            border-radius: 8px;
+            display: block;
+            background: #000000;
+        }
+
+        .preview-box audio {
+            background: transparent;
+            height: 38px;
+        }
+
+        .preview-box img {
+            max-width: 100%;
+            max-height: 260px;
+            border-radius: 8px;
+            display: block;
+        }
+
+        .load-more-wrap {
+            margin-top: 14px;
+            text-align: center;
+        }
+
+        .load-more-btn {
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text-main);
+            font: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 8px 20px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 140ms ease, border-color 140ms ease;
+        }
+
+        .load-more-btn:hover {
+            background: var(--bg-subtle);
+            border-color: #c6cacf;
+        }
+
+        .load-more-btn:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        .empty-state {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 16px 8px;
+            line-height: 1.5;
+        }
+
+        .text-btn {
+            border: none;
+            background: transparent;
+            color: var(--blue-dark);
+            font: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .text-btn:hover {
+            background: var(--blue-soft);
+        }
+
+        .recent-section {
+            margin-top: 22px;
+        }
+
+        .recent-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4px 6px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .recent-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .recent-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border: 1px solid #eceef0;
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font: inherit;
+            font-size: 12.5px;
+            cursor: pointer;
+        }
+
+        .recent-chip:hover {
+            background: var(--bg-hover);
+            border-color: var(--border);
+        }
+
+        .recent-chip small {
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .footer-links {
+            margin-top: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .footer-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             color: var(--text-muted);
             text-decoration: none;
             font-size: 13px;
-            transition: color 0.2s;
-        }
-        
-        .github-link:hover {
-            color: var(--text-main);
+            padding: 4px 6px;
+            border-radius: 6px;
         }
 
-        /* stack items on small mobile screens */
-        @media (max-width: 600px) {
-            .logo { font-size: 56px; }
-            .search-row { flex-direction: column; }
-            .search-bar { width: 100%; }
-            .format-btn { width: 100%; justify-content: center; }
+        .footer-link:hover {
+            color: var(--text-main);
+            background: var(--bg-subtle);
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        kbd {
+            display: inline-block;
+            padding: 1px 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+            color: var(--text-main);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+
+        @media (max-width: 640px) {
+            .logo { font-size: 52px; margin-bottom: 22px; }
+            .logo-sub { font-size: 18px; }
+            .result-top { flex-direction: column; }
+            .file-row { flex-wrap: wrap; }
         }
     </style>
 </head>
 <body>
 
-    <div class="main-container">
-        
-        <div class="logo">
+    <main class="main-container" id="mainContainer">
+        <h1 class="logo" aria-label="OpenDir Finder">
             <span>O</span><span>p</span><span>e</span><span>n</span>Dir
             <span class="logo-sub">Finder</span>
-        </div>
+        </h1>
 
-        <div class="search-bar-wrapper">
-            <form id="searchForm">
-                
-                <div class="search-row">
-                    
-                    <div class="search-bar">
-                        <!-- engine menu inside the search bar -->
-                        <div class="dropdown h-100 d-flex align-items-center">
-                            <button class="engine-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" id="btn-engine">
-                                <i class="fa-brands fa-google text-muted"></i> <span class="d-none d-sm-inline">Google</span>
-                            </button>
-                            <ul class="dropdown-menu" id="engine-menu">
-                                <li><a class="dropdown-item" href="#" data-engine="google" data-icon="fa-google" data-name="Google"><i class="fa-brands fa-google text-muted me-2"></i> Google</a></li>
-                                <li><a class="dropdown-item" href="#" data-engine="duckduckgo" data-icon="fa-duckduckgo" data-name="DuckDuckGo"><i class="fa-brands fa-duckduckgo text-muted me-2"></i> DuckDuckGo</a></li>
-                                <li><a class="dropdown-item" href="#" data-engine="startpage" data-icon="fa-user-secret" data-name="Startpage"><i class="fa-solid fa-user-secret text-muted me-2"></i> Startpage</a></li>
-                                <li><a class="dropdown-item" href="#" data-engine="searx" data-icon="fa-searchengin" data-name="Searx"><i class="fa-brands fa-searchengin text-muted me-2"></i> Searx</a></li>
-                                <li><a class="dropdown-item" href="#" data-engine="filepursuit" data-icon="fa-magnifying-glass-chart" data-name="FilePursuit"><i class="fa-solid fa-magnifying-glass-chart text-muted me-2"></i> FilePursuit</a></li>
-                            </ul>
-                        </div>
-                        
-                        <input type="text" class="search-input" id="search-query" placeholder="Search the open web..." required autofocus autocomplete="off">
-                    </div>
-
-                    <!-- format menu beside the search bar -->
-                    <div class="dropdown">
-                        <button class="format-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" id="btn-category">
-                            <i class="fa-solid fa-film text-muted"></i> Video
+        <div class="search-wrapper">
+            <form id="searchForm" novalidate>
+                <div class="search-bar">
+                    <input
+                        type="text"
+                        class="search-input"
+                        id="searchInput"
+                        placeholder="Search any book, paper, movie, song, software, or image..."
+                        autocomplete="off"
+                        spellcheck="false"
+                        autofocus
+                        aria-label="Search query"
+                    >
+                    <div class="bar-actions">
+                        <button type="button" class="icon-btn hidden" id="clearBtn" title="Clear" aria-label="Clear query">
+                            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
                         </button>
-                        <ul class="dropdown-menu dropdown-menu-end" id="category-menu">
-                            <li><a class="dropdown-item" href="#" data-ext="mkv|mp4|avi|mov|mpg|wmv|divx|mpeg" data-restype="video" data-icon="fa-film" data-name="Video"><i class="fa-solid fa-film text-muted me-2"></i> TV/Movies/Video</a></li>
-                            <li><a class="dropdown-item" href="#" data-ext="MOBI|CBZ|CBR|CBC|CHM|EPUB|FB2|LIT|LRF|ODT|PDF|PRC|PDB|PML|RB|RTF|TCR|DOC|DOCX" data-restype="ebook" data-icon="fa-book" data-name="Books"><i class="fa-solid fa-book text-muted me-2"></i> Books/Comics</a></li>
-                            <li><a class="dropdown-item" href="#" data-ext="mp3|wav|ac3|ogg|flac|wma|m4a|aac|mod" data-restype="audio" data-icon="fa-music" data-name="Music"><i class="fa-solid fa-music text-muted me-2"></i> Music</a></li>
-                            <li><a class="dropdown-item" href="#" data-ext="exe|iso|dmg|tar|7z|bz2|gz|rar|zip|apk" data-restype="archive" data-icon="fa-compact-disc" data-name="Software"><i class="fa-solid fa-compact-disc text-muted me-2"></i> Software/Games</a></li>
-                            <li><a class="dropdown-item" href="#" data-ext="jpg|png|bmp|gif|tif|tiff|psd" data-restype="picture" data-icon="fa-image" data-name="Images"><i class="fa-solid fa-image text-muted me-2"></i> Images</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="#" data-ext="" data-restype="all" data-icon="fa-asterisk" data-name="Any Format"><i class="fa-solid fa-asterisk text-muted me-2"></i> Any Format</a></li>
-                        </ul>
+                        <button type="submit" class="icon-btn primary" id="submitBtn" title="Search" aria-label="Search">
+                            <svg class="svg-icon" id="searchIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <span class="spinner hidden" id="searchSpinner" aria-hidden="true"></span>
+                        </button>
                     </div>
-                    
                 </div>
-                
-                <div class="text-center">
-                    <a href="https://github.com/amanvite/open-directory-finder" target="_blank" class="github-link">
-                        <i class="fa-brands fa-github me-1"></i> amanvite/open-directory-finder
-                    </a>
-                </div>
-
             </form>
-        </div>
-    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+            <div class="notice-banner hidden" id="noticeBanner" aria-live="polite"></div>
+
+            <div class="detect-bar hidden" id="detectBar">
+                <div class="detect-info">
+                    <strong id="detectLabel">Detected: Books</strong>
+                    <span class="detect-reason" id="detectReason"></span>
+                </div>
+                <div class="cat-pills" id="catPills" role="group" aria-label="Switch category"></div>
+            </div>
+
+            <section class="results-area hidden" id="resultsArea" aria-live="polite">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>Direct Downloadable Results</span>
+                            <span class="badge" id="liveBadge">Live</span>
+                        </div>
+                        <div class="panel-controls">
+                            <span class="panel-sub" id="liveSubtitle"></span>
+                            <select class="sort-select" id="sortSelect" aria-label="Sort results">
+                                <option value="popular">Most popular</option>
+                                <option value="newest">Newest</option>
+                                <option value="relevance">Relevance</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="live-list" id="liveList"></div>
+                    <div class="load-more-wrap hidden" id="loadMoreWrap">
+                        <button type="button" class="load-more-btn" id="loadMoreBtn">Load more results</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="recent-section hidden" id="recentSection" aria-label="Recent searches">
+                <div class="recent-header">
+                    <span>Recent searches</span>
+                    <button type="button" class="text-btn" id="clearHistoryBtn">Clear</button>
+                </div>
+                <div class="recent-chips" id="recentChips"></div>
+            </section>
+
+            <footer class="footer-links">
+                <span class="hint">Auto-detects books, papers, movies, music, software, and images &middot; Press <kbd>/</kbd> to search</span>
+                <a href="https://github.com/amanvite/open-directory-finder" target="_blank" rel="noopener noreferrer" class="footer-link">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+                    </svg>
+                    amanvite/open-directory-finder
+                </a>
+            </footer>
+        </div>
+    </main>
 
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            
-            // default settings
-            const state = {
-                ext: 'mkv|mp4|avi|mov|mpg|wmv|divx|mpeg',
-                resType: 'video',
-                engine: 'google'
+        (() => {
+            const STORAGE_HISTORY = "odf_history_v5";
+            const MAX_HISTORY = 6;
+            const PAGE_SIZE = 10;
+            const WIKI_TIMEOUT_MS = 2400;
+            const OEMBED_TIMEOUT_MS = 2800;
+            const EXTRA_API_TIMEOUT_MS = 3500;
+
+            const CATEGORIES = {
+                ebook: { id: "ebook", name: "Books", iaType: "texts", exts: ["pdf", "epub", "mobi", "cbz", "cbr", "djvu"] },
+                papers: { id: "papers", name: "Papers", iaType: "texts", exts: ["pdf"] },
+                video: { id: "video", name: "Video", iaType: "movies", exts: ["mp4", "mkv", "avi", "mov", "webm"] },
+                audio: { id: "audio", name: "Music", iaType: "audio", exts: ["mp3", "flac", "wav", "m4a", "ogg"] },
+                software: { id: "software", name: "Software", iaType: "software", exts: ["zip", "7z", "rar", "iso", "exe", "dmg", "apk"] },
+                picture: { id: "picture", name: "Images", iaType: "image", exts: ["jpg", "png", "webp", "svg", "gif"] },
+                all: { id: "all", name: "All", iaType: "", exts: [] }
             };
 
-            const searchInput = document.getElementById('search-query');
+            const CAT_ORDER = ["ebook", "papers", "video", "audio", "software", "picture", "all"];
 
-            // update file format logic
-            document.getElementById('category-menu').addEventListener('click', (e) => {
-                const item = e.target.closest('.dropdown-item');
-                if (!item) return;
-                
-                e.preventDefault();
-                state.ext = item.dataset.ext;
-                state.resType = item.dataset.restype;
-                
-                document.getElementById('btn-category').innerHTML = `<i class="fa-solid ${item.dataset.icon} text-muted me-1"></i> ${item.dataset.name}`;
-                searchInput.focus();
-            });
+            const IA_TO_CAT = {
+                texts: "ebook",
+                movies: "video",
+                audio: "audio",
+                etree: "audio",
+                software: "software",
+                image: "picture"
+            };
 
-            // update search engine logic
-            document.getElementById('engine-menu').addEventListener('click', (e) => {
-                const item = e.target.closest('.dropdown-item');
-                if (!item) return;
-                
-                e.preventDefault();
-                state.engine = item.dataset.engine;
-                
-                const iconClass = item.dataset.icon.includes('fa-') && !item.dataset.icon.includes(' ') ? 
-                    (item.dataset.icon === 'fa-google' || item.dataset.icon === 'fa-duckduckgo' || item.dataset.icon === 'fa-searchengin' ? 'fa-brands' : 'fa-solid') 
-                    : '';
-                
-                document.getElementById('btn-engine').innerHTML = `<i class="${iconClass} ${item.dataset.icon} text-muted me-1"></i> <span class="d-none d-sm-inline">${item.dataset.name}</span>`;
-                searchInput.focus();
-            });
+            const AUDIO_PREVIEW_EXTS = new Set(["mp3", "ogg", "wav", "m4a", "flac"]);
+            const VIDEO_PREVIEW_EXTS = new Set(["mp4", "webm", "ogv"]);
+            const IMAGE_PREVIEW_EXTS = new Set(["jpg", "jpeg", "png", "webp", "gif", "svg"]);
 
-            // generate dork and execute search
-            document.getElementById('searchForm').addEventListener('submit', (e) => {
-                e.preventDefault();
-                
-                const query = searchInput.value.trim();
-                if (!query) return;
+            const SKIP_FILE_REGEX = /\.(xml|sqlite|torrent|json|log|sha1|md5|txt\.gz)$/i;
+            const SKIP_NAME_REGEX = /(__ia_thumb|_meta\.|_files\.|_scandata|_djvu\.|_abbyy|_hocr|_jp2\.zip|itemimage)/i;
 
-                const exclude = "-inurl:(jsp|pl|php|html|aspx|htm|cf|shtml|listen77|mp3raid|mp3toss|mp3drug|index_of|index-of|wallywashis|downloadmana)";
-                const fileType = state.ext ? `+(${state.ext})` : '';
-                const finalQuery = `${query} ${fileType} intitle:index.of ${exclude}`;
-                const encoded = encodeURIComponent(finalQuery);
-                
-                const urls = {
-                    'google': `https://www.google.com/search?q=${encoded}`,
-                    'duckduckgo': `https://duckduckgo.com/?q=${encoded}`,
-                    'startpage': `https://www.startpage.com/sp/search?query=${encoded}`,
-                    'searx': `https://searx.be/search?q=${encoded}`,
-                    'filepursuit': `https://filepursuit.com/search/${query.replace(/\s+/g, "+")}/type/${state.resType === 'all' ? 'all' : state.resType}`
+            const state = {
+                query: "",
+                activeCat: "all",
+                reason: "",
+                sort: "popular",
+                page: 1,
+                totalLoaded: 0,
+                isAudiobook: false
+            };
+
+            let activeController = null;
+
+            const el = {
+                mainContainer: document.getElementById("mainContainer"),
+                form: document.getElementById("searchForm"),
+                searchInput: document.getElementById("searchInput"),
+                clearBtn: document.getElementById("clearBtn"),
+                searchIcon: document.getElementById("searchIcon"),
+                searchSpinner: document.getElementById("searchSpinner"),
+                noticeBanner: document.getElementById("noticeBanner"),
+                detectBar: document.getElementById("detectBar"),
+                detectLabel: document.getElementById("detectLabel"),
+                detectReason: document.getElementById("detectReason"),
+                catPills: document.getElementById("catPills"),
+                resultsArea: document.getElementById("resultsArea"),
+                liveBadge: document.getElementById("liveBadge"),
+                liveSubtitle: document.getElementById("liveSubtitle"),
+                sortSelect: document.getElementById("sortSelect"),
+                liveList: document.getElementById("liveList"),
+                loadMoreWrap: document.getElementById("loadMoreWrap"),
+                loadMoreBtn: document.getElementById("loadMoreBtn"),
+                recentSection: document.getElementById("recentSection"),
+                recentChips: document.getElementById("recentChips"),
+                clearHistoryBtn: document.getElementById("clearHistoryBtn")
+            };
+
+            function formatBytes(bytes) {
+                const n = Number(bytes);
+                if (!Number.isFinite(n) || n <= 0) return "";
+                const units = ["B", "KB", "MB", "GB", "TB"];
+                const i = Math.min(Math.floor(Math.log(n) / Math.log(1024)), units.length - 1);
+                const val = n / Math.pow(1024, i);
+                return `${val >= 10 || i === 0 ? Math.round(val) : val.toFixed(1)} ${units[i]}`;
+            }
+
+            function fetchWithTimeout(url, ms, parentSignal, options = {}) {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), ms);
+                const abortFromParent = () => controller.abort();
+                if (parentSignal) parentSignal.addEventListener("abort", abortFromParent, { once: true });
+
+                return fetch(url, { ...options, signal: controller.signal }).finally(() => {
+                    clearTimeout(timer);
+                    if (parentSignal) parentSignal.removeEventListener("abort", abortFromParent);
+                });
+            }
+
+            function syncUrlParams() {
+                if (!window.history?.replaceState || !state.query) return;
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set("q", state.query);
+                    url.searchParams.set("cat", state.activeCat);
+                    url.searchParams.set("sort", state.sort);
+                    window.history.replaceState({}, "", url.toString());
+                } catch (_) {}
+            }
+
+            function loadHistory() {
+                try {
+                    const arr = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
+                    return Array.isArray(arr) ? arr : [];
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            function saveHistory(query, catId) {
+                try {
+                    const list = loadHistory().filter((item) => item.q.toLowerCase() !== query.toLowerCase());
+                    list.unshift({ q: query, cat: catId });
+                    localStorage.setItem(STORAGE_HISTORY, JSON.stringify(list.slice(0, MAX_HISTORY)));
+                } catch (_) {}
+                renderHistory();
+            }
+
+            function showNotice(prefixText, actionLabel, onAction, isInfo = false) {
+                el.noticeBanner.innerHTML = "";
+                el.noticeBanner.classList.toggle("info", isInfo);
+
+                const span = document.createElement("span");
+                span.textContent = prefixText;
+                el.noticeBanner.appendChild(span);
+
+                if (actionLabel && onAction) {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "notice-action";
+                    btn.textContent = actionLabel;
+                    btn.addEventListener("click", onAction);
+                    el.noticeBanner.appendChild(btn);
+                }
+                el.noticeBanner.classList.remove("hidden");
+            }
+
+            function clearNotice() {
+                el.noticeBanner.classList.add("hidden");
+                el.noticeBanner.innerHTML = "";
+            }
+
+            async function resolvePastedUrl(rawInput, signal) {
+                if (!/^https?:\/\/\S+$/i.test(rawInput)) return null;
+
+                let parsed;
+                try {
+                    parsed = new URL(rawInput);
+                } catch (_) {
+                    return null;
+                }
+
+                // Try public oEmbed to grab a video or media title cleanly
+                if (/(youtube\.com|youtu\.be|vimeo\.com|soundcloud\.com)/i.test(parsed.hostname)) {
+                    try {
+                        const res = await fetchWithTimeout(
+                            `https://noembed.com/embed?url=${encodeURIComponent(rawInput)}`,
+                            OEMBED_TIMEOUT_MS,
+                            signal
+                        );
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data?.title) {
+                                return {
+                                    extractedQuery: data.title.trim(),
+                                    sourceName: data.provider_name || parsed.hostname.replace(/^www\./, "")
+                                };
+                            }
+                        }
+                    } catch (_) {}
+                }
+
+                // Fallback: extract readable words from the URL path slug
+                const slug = decodeURIComponent(parsed.pathname)
+                    .split("/")
+                    .filter((seg) => seg && !/^(watch|wiki|details|article|post|blog|p|dp)$/i.test(seg))
+                    .pop() || "";
+
+                const cleanedSlug = slug
+                    .replace(/\.[a-z0-9]{2,5}$/i, "")
+                    .replace(/[-_+]+/g, " ")
+                    .replace(/\b\d{6,}\b/g, "")
+                    .trim();
+
+                if (cleanedSlug.length >= 3 && /[a-z]/i.test(cleanedSlug)) {
+                    return {
+                        extractedQuery: cleanedSlug,
+                        sourceName: parsed.hostname.replace(/^www\./, "")
+                    };
+                }
+
+                return {
+                    extractedQuery: "",
+                    sourceName: parsed.hostname.replace(/^www\./, "")
                 };
+            }
 
-                window.open(urls[state.engine], '_blank');
+            function detectFromKeywords(rawQuery) {
+                const q = rawQuery.toLowerCase();
+                if (/\b(audiobook|librivox)\b/.test(q)) {
+                    return { cat: "audio", reason: "audiobook keywords", audiobook: true };
+                }
+                if (/\b(paper|research paper|journal|thesis|dissertation|arxiv|doi|preprint|study|clinical trial|whitepaper)\b/.test(q)) {
+                    return { cat: "papers", reason: "research paper keywords" };
+                }
+                if (/\b(mp3|flac|wav|ogg|m4a|aac|song|album|soundtrack|ost|podcast|discography|remix|lyrics)\b/.test(q)) {
+                    return { cat: "audio", reason: "audio keywords" };
+                }
+                if (/\b(pdf|epub|mobi|cbz|cbr|djvu|book|ebook|novel|manga|manhwa|comic|textbook|edition|handbook|manual)\b/.test(q)) {
+                    return { cat: "ebook", reason: "book keywords" };
+                }
+                if (/\b(mkv|mp4|avi|mov|1080p|720p|4k|2160p|bluray|webrip|web-dl|movie|film|season|episode|s\d{1,2}e\d{1,2}|series|anime|documentary)\b/.test(q)) {
+                    return { cat: "video", reason: "video keywords" };
+                }
+                if (/\b(exe|apk|dmg|iso|zip|7z|rar|msi|deb|appimage|software|installer|portable|firmware|rom|emulator|driver|game|plugin|v\d+\.\d+)\b/.test(q)) {
+                    return { cat: "software", reason: "software keywords" };
+                }
+                if (/\b(png|jpg|jpeg|webp|svg|psd|gif|wallpaper|wallpapers|icon|icons|vector|sprite|texture|mockup|photo|transparent)\b/.test(q)) {
+                    return { cat: "picture", reason: "image keywords" };
+                }
+                return null;
+            }
+
+            function classifyWikiText(text) {
+                const t = (text || "").toLowerCase();
+                if (!t) return null;
+
+                if (/\b(video game|role-playing game|first-person shooter|software|media player|web browser|operating system|mobile app|application|computer program|text editor|code editor|ide|game engine|emulator|open-source|freeware|utility)\b/.test(t)) {
+                    return "software";
+                }
+                if (/\b(scientific paper|academic journal|research paper|theorem|hypothesis|algorithm|machine learning|neural network)\b/.test(t)) {
+                    return "papers";
+                }
+                if (/\b(book|novel|novella|non-fiction|self-help|textbook|memoir|biography|autobiography|comic book|manga|manhwa|graphic novel|anthology|poetry collection|encyclopedia|treatise|written by)\b/.test(t)) {
+                    return "ebook";
+                }
+                if (/\b(film|movie|television series|tv series|television show|miniseries|animated series|anime series|sitcom|documentary|web series|motion picture|directed by)\b/.test(t)) {
+                    return "video";
+                }
+                if (/\b(song|single|studio album|album|extended play|mixtape|soundtrack|symphony|podcast|discography|musical composition|band|singer|rapper|musician|composer)\b/.test(t)) {
+                    return "audio";
+                }
+                if (/\b(painting|photograph|artwork|mural|poster|illustration)\b/.test(t)) {
+                    return "picture";
+                }
+                return null;
+            }
+
+            async function queryWikipedia(query, signal) {
+                try {
+                    const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=1&srinfo=suggestion&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=3&prop=description|extracts&exintro=1&explaintext=1&exsentences=1&format=json&formatversion=2&origin=*`;
+                    const res = await fetchWithTimeout(url, WIKI_TIMEOUT_MS, signal);
+                    if (!res.ok) return { detected: null, suggestion: null };
+                    const data = await res.json();
+
+                    const suggestion = data?.query?.searchinfo?.suggestion || null;
+                    const pages = (data?.query?.pages || []).sort((a, b) => (a.index || 99) - (b.index || 99));
+
+                    let detected = null;
+                    for (const page of pages) {
+                        const fromDesc = classifyWikiText(page.description);
+                        if (fromDesc) {
+                            detected = { cat: fromDesc, reason: page.description };
+                            break;
+                        }
+                        const fromExtract = classifyWikiText(page.extract);
+                        if (fromExtract) {
+                            detected = { cat: fromExtract, reason: page.description || page.title };
+                            break;
+                        }
+                    }
+
+                    return { detected, suggestion };
+                } catch (_) {
+                    return { detected: null, suggestion: null };
+                }
+            }
+
+            function detectFromArchiveDocs(docs) {
+                const counts = {};
+                docs.forEach((doc) => {
+                    const mapped = IA_TO_CAT[doc.mediatype];
+                    if (mapped) counts[mapped] = (counts[mapped] || 0) + 1;
+                });
+                const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+                return best ? { cat: best[0], reason: "top archive matches" } : { cat: "all", reason: "" };
+            }
+
+            function renderDetectBar() {
+                if (!state.query) {
+                    el.detectBar.classList.add("hidden");
+                    return;
+                }
+
+                const active = CATEGORIES[state.activeCat] || CATEGORIES.all;
+                el.detectLabel.textContent = `Detected: ${active.name}`;
+                el.detectReason.textContent = state.reason ? `(${state.reason})` : "";
+
+                el.catPills.innerHTML = "";
+                CAT_ORDER.forEach((id) => {
+                    const cat = CATEGORIES[id];
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = `cat-pill${id === state.activeCat ? " active" : ""}`;
+                    btn.textContent = cat.name;
+                    btn.addEventListener("click", () => {
+                        if (state.activeCat === id) return;
+                        state.activeCat = id;
+                        state.reason = "manual selection";
+                        state.page = 1;
+                        renderDetectBar();
+                        syncUrlParams();
+                        fetchCategorySources(state.query, CATEGORIES[id], 1, false);
+                    });
+                    el.catPills.appendChild(btn);
+                });
+
+                el.detectBar.classList.remove("hidden");
+            }
+
+            function getArchiveSortParam() {
+                if (state.sort === "newest") return "&sort[]=date+desc";
+                if (state.sort === "relevance") return "";
+                return "&sort[]=downloads+desc";
+            }
+
+            async function fetchArchive(query, iaType, page, signal, librivoxOnly = false) {
+                const safeQuery = query.replace(/[()[\]{}^~"\\]/g, " ").trim();
+                if (!safeQuery) return { items: [], hasMore: false };
+
+                const qParts = [`(${safeQuery})`, "NOT access-restricted-item:true"];
+                if (iaType) qParts.push(`mediatype:${iaType}`);
+                if (librivoxOnly) qParts.push("collection:librivoxaudio");
+
+                const url = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(qParts.join(" AND "))}` +
+                    `&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=year&fl[]=mediatype&fl[]=downloads&fl[]=collection` +
+                    `${getArchiveSortParam()}&rows=${PAGE_SIZE}&page=${page}&output=json`;
+
+                const res = await fetch(url, { signal });
+                if (!res.ok) return { items: [], hasMore: false };
+                const data = await res.json();
+                const docs = data?.response?.docs || [];
+                const numFound = Number(data?.response?.numFound) || 0;
+
+                const items = docs.map((doc) => {
+                    const cols = Array.isArray(doc.collection) ? doc.collection : [doc.collection];
+                    const isLibriVox = cols.includes("librivoxaudio");
+                    return {
+                        source: isLibriVox ? "librivox" : "archive",
+                        id: doc.identifier,
+                        mediatype: doc.mediatype || "",
+                        title: Array.isArray(doc.title) ? doc.title[0] : (doc.title || doc.identifier),
+                        creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || ""),
+                        year: doc.year || "",
+                        stat: Number(doc.downloads) > 0 ? `${Number(doc.downloads).toLocaleString()} views` : "",
+                        thumb: `https://archive.org/services/img/${encodeURIComponent(doc.identifier)}`,
+                        pageUrl: `https://archive.org/details/${encodeURIComponent(doc.identifier)}`
+                    };
+                });
+
+                return { items, hasMore: page * PAGE_SIZE < numFound };
+            }
+
+            async function fetchOpenAlex(query, page, signal) {
+                try {
+                    const sortMap = {
+                        popular: "cited_by_count:desc",
+                        newest: "publication_year:desc",
+                        relevance: "relevance_score:desc"
+                    };
+                    const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&filter=is_oa:true&sort=${sortMap[state.sort] || "cited_by_count:desc"}&per-page=${PAGE_SIZE}&page=${page}`;
+                    const res = await fetchWithTimeout(url, EXTRA_API_TIMEOUT_MS, signal);
+                    if (!res.ok) return { items: [], hasMore: false };
+                    const data = await res.json();
+                    const works = data.results || [];
+
+                    const items = works
+                        .map((work) => {
+                            const pdfUrl = work.best_oa_location?.pdf_url || work.open_access?.oa_url || "";
+                            const pageUrl = work.primary_location?.landing_page_url || work.doi || pdfUrl;
+                            if (!pdfUrl) return null;
+
+                            const authors = (work.authorships || [])
+                                .slice(0, 3)
+                                .map((a) => a.author?.display_name)
+                                .filter(Boolean)
+                                .join(", ");
+
+                            const isPdf = /\.pdf(\?|$)/i.test(pdfUrl) || Boolean(work.best_oa_location?.pdf_url);
+                            return {
+                                source: "openalex",
+                                id: work.id,
+                                title: work.display_name || work.title || "Untitled paper",
+                                creator: authors,
+                                year: work.publication_year || "",
+                                stat: work.cited_by_count ? `${work.cited_by_count.toLocaleString()} citations` : "",
+                                pageUrl: pageUrl || pdfUrl,
+                                directLinks: [{ label: isPdf ? "Direct PDF" : "Open Access", url: pdfUrl }]
+                            };
+                        })
+                        .filter(Boolean);
+
+                    const total = data.meta?.count || 0;
+                    return { items, hasMore: page * PAGE_SIZE < total };
+                } catch (_) {
+                    return { items: [], hasMore: false };
+                }
+            }
+
+            async function fetchGutendex(query, signal) {
+                try {
+                    const res = await fetchWithTimeout(
+                        `https://gutendex.com/books/?search=${encodeURIComponent(query)}`,
+                        EXTRA_API_TIMEOUT_MS,
+                        signal
+                    );
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    return (data.results || []).slice(0, 4).map((book) => {
+                        const fmts = book.formats || {};
+                        const links = [];
+                        const epub = fmts["application/epub+zip"];
+                        const pdf = fmts["application/pdf"];
+                        const html = fmts["text/html"] || fmts["text/html; charset=utf-8"];
+                        const txt = fmts["text/plain; charset=utf-8"] || fmts["text/plain; charset=us-ascii"];
+                        if (epub) links.push({ label: "EPUB", url: epub });
+                        if (pdf) links.push({ label: "PDF", url: pdf });
+                        if (!epub && !pdf && html) links.push({ label: "Read HTML", url: html });
+                        if (txt) links.push({ label: "TXT", url: txt });
+
+                        const authors = (book.authors || []).map((a) => a.name).join(", ");
+                        return {
+                            source: "gutenberg",
+                            id: String(book.id),
+                            title: book.title,
+                            creator: authors,
+                            year: "",
+                            stat: book.download_count ? `${book.download_count.toLocaleString()} downloads` : "",
+                            thumb: fmts["image/jpeg"] || "",
+                            pageUrl: `https://www.gutenberg.org/ebooks/${book.id}`,
+                            directLinks: links.slice(0, 2)
+                        };
+                    });
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            async function fetchGitHub(query, signal) {
+                try {
+                    const sortParam = state.sort === "newest" ? "updated" : (state.sort === "relevance" ? "" : "stars");
+                    const res = await fetchWithTimeout(
+                        `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}${sortParam ? "&sort=" + sortParam : ""}&per_page=5`,
+                        EXTRA_API_TIMEOUT_MS,
+                        signal,
+                        { headers: { Accept: "application/vnd.github+json" } }
+                    );
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    return (data.items || []).map((repo) => ({
+                        source: "github",
+                        id: repo.full_name,
+                        title: repo.full_name,
+                        creator: repo.description || "",
+                        year: repo.language || "",
+                        stat: repo.stargazers_count ? `${repo.stargazers_count.toLocaleString()} stars` : "",
+                        pageUrl: repo.html_url
+                    }));
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            async function fetchCommons(query, signal) {
+                try {
+                    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(query)}&gsrlimit=6&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=160&format=json&formatversion=2&origin=*`;
+                    const res = await fetchWithTimeout(url, EXTRA_API_TIMEOUT_MS, signal);
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    const pages = (data?.query?.pages || []).sort((a, b) => (a.index || 99) - (b.index || 99));
+                    return pages
+                        .filter((p) => p.imageinfo?.[0]?.url)
+                        .map((p) => {
+                            const info = p.imageinfo[0];
+                            return {
+                                source: "commons",
+                                id: p.title,
+                                title: p.title.replace(/^File:/, ""),
+                                creator: info.width && info.height ? `${info.width} x ${info.height} px` : (info.mime || ""),
+                                year: formatBytes(info.size),
+                                stat: "",
+                                thumb: info.thumburl || info.url,
+                                pageUrl: info.descriptionurl || info.url,
+                                directLinks: [{ label: "Direct image", url: info.url }]
+                            };
+                        });
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            async function copyText(text, btn) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    const prev = btn.textContent;
+                    btn.textContent = "Copied";
+                    setTimeout(() => { btn.textContent = prev; }, 1300);
+                } catch (_) {
+                    btn.textContent = "Failed";
+                    setTimeout(() => { btn.textContent = "Copy URL"; }, 1300);
+                }
+            }
+
+            function getPreviewType(ext) {
+                if (AUDIO_PREVIEW_EXTS.has(ext)) return "audio";
+                if (VIDEO_PREVIEW_EXTS.has(ext)) return "video";
+                if (IMAGE_PREVIEW_EXTS.has(ext)) return "image";
+                return null;
+            }
+
+            async function loadArchiveFiles(identifier, drawerEl, btnEl) {
+                if (drawerEl.dataset.loaded === "1") {
+                    const nowHidden = drawerEl.classList.toggle("hidden");
+                    if (nowHidden) {
+                        drawerEl.querySelectorAll(".preview-box").forEach((box) => box.remove());
+                        drawerEl.querySelectorAll(".preview-toggle").forEach((b) => { b.textContent = "Preview"; });
+                    }
+                    btnEl.textContent = nowHidden ? "Show files" : "Hide files";
+                    return;
+                }
+
+                btnEl.disabled = true;
+                btnEl.textContent = "Loading...";
+
+                try {
+                    const res = await fetch(`https://archive.org/metadata/${encodeURIComponent(identifier)}/files`);
+                    if (!res.ok) throw new Error("Failed");
+                    const data = await res.json();
+                    const rawFiles = Array.isArray(data.result) ? data.result : [];
+                    const preferredExts = (CATEGORIES[state.activeCat] || CATEGORIES.all).exts;
+
+                    const files = rawFiles
+                        .filter((f) => f?.name && !SKIP_FILE_REGEX.test(f.name) && !SKIP_NAME_REGEX.test(f.name))
+                        .map((f) => {
+                            const ext = (f.name.split(".").pop() || "").toLowerCase();
+                            const score = preferredExts.includes(ext) ? 2 : (f.source === "original" ? 1 : 0);
+                            const safePath = f.name.split("/").map(encodeURIComponent).join("/");
+                            return {
+                                name: f.name,
+                                ext,
+                                size: f.size,
+                                score,
+                                numSize: Number(f.size) || 0,
+                                url: `https://archive.org/download/${encodeURIComponent(identifier)}/${safePath}`
+                            };
+                        })
+                        .sort((a, b) => b.score - a.score || b.numSize - a.numSize);
+
+                    drawerEl.dataset.loaded = "1";
+                    drawerEl.classList.remove("hidden");
+
+                    if (!files.length) {
+                        drawerEl.innerHTML = `<div class="empty-state">No direct files listed. Open the item page instead.</div>`;
+                        btnEl.textContent = "Hide files";
+                        return;
+                    }
+
+                    const extCounts = {};
+                    files.forEach((f) => {
+                        if (f.ext && f.ext.length <= 5) {
+                            extCounts[f.ext] = (extCounts[f.ext] || 0) + 1;
+                        }
+                    });
+                    const uniqueExts = Object.entries(extCounts)
+                        .sort((a, b) => b[1] - a[1])
+                        .slice(0, 7)
+                        .map(([ext]) => ext);
+
+                    let activeExt = "all";
+                    drawerEl.innerHTML = "";
+
+                    const filterBar = document.createElement("div");
+                    filterBar.className = "drawer-filters";
+                    const rowsBox = document.createElement("div");
+                    rowsBox.className = "drawer-rows";
+
+                    const renderRows = (limit) => {
+                        rowsBox.innerHTML = "";
+                        const filtered = activeExt === "all" ? files : files.filter((f) => f.ext === activeExt);
+
+                        filtered.slice(0, limit).forEach((file) => {
+                            const itemWrap = document.createElement("div");
+                            itemWrap.className = "file-item";
+
+                            const row = document.createElement("div");
+                            row.className = "file-row";
+
+                            const name = document.createElement("span");
+                            name.className = "file-name";
+                            name.textContent = file.name;
+                            name.title = file.name;
+
+                            const right = document.createElement("div");
+                            right.className = "file-right";
+
+                            const sizeText = formatBytes(file.size);
+                            if (sizeText) {
+                                const sz = document.createElement("span");
+                                sz.className = "file-size";
+                                sz.textContent = sizeText;
+                                right.appendChild(sz);
+                            }
+
+                            const previewType = getPreviewType(file.ext);
+                            if (previewType) {
+                                const prevBtn = document.createElement("button");
+                                prevBtn.type = "button";
+                                prevBtn.className = "mini-btn preview-toggle";
+                                prevBtn.textContent = "Preview";
+                                prevBtn.addEventListener("click", () => {
+                                    const existing = itemWrap.querySelector(".preview-box");
+                                    if (existing) {
+                                        existing.remove();
+                                        prevBtn.textContent = "Preview";
+                                        return;
+                                    }
+                                    const box = document.createElement("div");
+                                    box.className = "preview-box";
+                                    if (previewType === "audio") {
+                                        const audio = document.createElement("audio");
+                                        audio.controls = true;
+                                        audio.preload = "none";
+                                        audio.src = file.url;
+                                        box.appendChild(audio);
+                                    } else if (previewType === "video") {
+                                        const video = document.createElement("video");
+                                        video.controls = true;
+                                        video.preload = "metadata";
+                                        video.src = file.url;
+                                        box.appendChild(video);
+                                    } else {
+                                        const img = document.createElement("img");
+                                        img.src = file.url;
+                                        img.alt = file.name;
+                                        img.loading = "lazy";
+                                        box.appendChild(img);
+                                    }
+                                    itemWrap.appendChild(box);
+                                    prevBtn.textContent = "Close";
+                                });
+                                right.appendChild(prevBtn);
+                            }
+
+                            const copyBtn = document.createElement("button");
+                            copyBtn.type = "button";
+                            copyBtn.className = "mini-btn";
+                            copyBtn.textContent = "Copy URL";
+                            copyBtn.addEventListener("click", () => copyText(file.url, copyBtn));
+                            right.appendChild(copyBtn);
+
+                            const dl = document.createElement("a");
+                            dl.className = "dl-link";
+                            dl.href = file.url;
+                            dl.target = "_blank";
+                            dl.rel = "noopener noreferrer";
+                            dl.textContent = "Download";
+                            right.appendChild(dl);
+
+                            row.appendChild(name);
+                            row.appendChild(right);
+                            itemWrap.appendChild(row);
+                            rowsBox.appendChild(itemWrap);
+                        });
+
+                        if (filtered.length > limit) {
+                            const more = document.createElement("button");
+                            more.type = "button";
+                            more.className = "text-btn";
+                            more.textContent = `Show all ${filtered.length} files`;
+                            more.addEventListener("click", () => renderRows(filtered.length));
+                            rowsBox.appendChild(more);
+                        }
+                    };
+
+                    if (uniqueExts.length > 1) {
+                        const chips = ["all", ...uniqueExts];
+                        chips.forEach((ext) => {
+                            const btn = document.createElement("button");
+                            btn.type = "button";
+                            btn.className = `filter-chip${ext === "all" ? " active" : ""}`;
+                            btn.textContent = ext === "all" ? `All (${files.length})` : `.${ext} (${extCounts[ext]})`;
+                            btn.addEventListener("click", () => {
+                                activeExt = ext;
+                                filterBar.querySelectorAll(".filter-chip").forEach((c) => c.classList.toggle("active", c === btn));
+                                renderRows(12);
+                            });
+                            filterBar.appendChild(btn);
+                        });
+                        drawerEl.appendChild(filterBar);
+                    }
+
+                    drawerEl.appendChild(rowsBox);
+                    renderRows(12);
+                    btnEl.textContent = "Hide files";
+                } catch (_) {
+                    drawerEl.classList.remove("hidden");
+                    drawerEl.innerHTML = `<div class="empty-state">Could not load files. Try opening the item page directly.</div>`;
+                    btnEl.textContent = "Retry";
+                } finally {
+                    btnEl.disabled = false;
+                }
+            }
+
+            async function loadGitHubRelease(repoFullName, drawerEl, btnEl) {
+                if (drawerEl.dataset.loaded === "1") {
+                    drawerEl.classList.toggle("hidden");
+                    btnEl.textContent = drawerEl.classList.contains("hidden") ? "Show release" : "Hide release";
+                    return;
+                }
+
+                btnEl.disabled = true;
+                btnEl.textContent = "Loading...";
+
+                try {
+                    const res = await fetch(`https://api.github.com/repos/${repoFullName}/releases/latest`, {
+                        headers: { Accept: "application/vnd.github+json" }
+                    });
+                    drawerEl.innerHTML = "";
+                    drawerEl.dataset.loaded = "1";
+                    drawerEl.classList.remove("hidden");
+
+                    if (!res.ok) {
+                        drawerEl.innerHTML = `<div class="empty-state">No compiled release assets found. Open the GitHub repository for source files.</div>`;
+                        btnEl.textContent = "Hide release";
+                        return;
+                    }
+
+                    const release = await res.json();
+                    const assets = release.assets || [];
+
+                    const list = assets.length
+                        ? assets.slice(0, 15).map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url }))
+                        : [{ name: `${release.tag_name || "Latest"} source (.zip)`, size: 0, url: release.zipball_url }];
+
+                    list.forEach((asset) => {
+                        const itemWrap = document.createElement("div");
+                        itemWrap.className = "file-item";
+
+                        const row = document.createElement("div");
+                        row.className = "file-row";
+
+                        const name = document.createElement("span");
+                        name.className = "file-name";
+                        name.textContent = asset.name;
+                        name.title = asset.name;
+
+                        const right = document.createElement("div");
+                        right.className = "file-right";
+
+                        const szText = formatBytes(asset.size);
+                        if (szText) {
+                            const sz = document.createElement("span");
+                            sz.className = "file-size";
+                            sz.textContent = szText;
+                            right.appendChild(sz);
+                        }
+
+                        const copyBtn = document.createElement("button");
+                        copyBtn.type = "button";
+                        copyBtn.className = "mini-btn";
+                        copyBtn.textContent = "Copy URL";
+                        copyBtn.addEventListener("click", () => copyText(asset.url, copyBtn));
+                        right.appendChild(copyBtn);
+
+                        const dl = document.createElement("a");
+                        dl.className = "dl-link";
+                        dl.href = asset.url;
+                        dl.target = "_blank";
+                        dl.rel = "noopener noreferrer";
+                        dl.textContent = "Download";
+                        right.appendChild(dl);
+
+                        row.appendChild(name);
+                        row.appendChild(right);
+                        itemWrap.appendChild(row);
+                        drawerEl.appendChild(itemWrap);
+                    });
+
+                    btnEl.textContent = "Hide release";
+                } catch (_) {
+                    drawerEl.classList.remove("hidden");
+                    drawerEl.innerHTML = `<div class="empty-state">GitHub rate limit reached. Open the repository directly to see releases.</div>`;
+                    btnEl.textContent = "Retry";
+                } finally {
+                    btnEl.disabled = false;
+                }
+            }
+
+            function createCard(item) {
+                const card = document.createElement("article");
+                card.className = "result-card";
+
+                const top = document.createElement("div");
+                top.className = "result-top";
+
+                const main = document.createElement("div");
+                main.className = "result-main";
+
+                if (item.thumb) {
+                    const img = document.createElement("img");
+                    img.className = "result-thumb";
+                    img.src = item.thumb;
+                    img.alt = "";
+                    img.loading = "lazy";
+                    img.addEventListener("error", () => img.remove());
+                    main.appendChild(img);
+                }
+
+                const info = document.createElement("div");
+                info.className = "result-info";
+
+                const h3 = document.createElement("h3");
+                h3.className = "result-title";
+                const titleLink = document.createElement("a");
+                titleLink.href = item.pageUrl;
+                titleLink.target = "_blank";
+                titleLink.rel = "noopener noreferrer";
+                titleLink.textContent = item.title;
+                h3.appendChild(titleLink);
+
+                const meta = document.createElement("div");
+                meta.className = "result-meta";
+
+                const tagMap = {
+                    github: ["github", "GitHub Releases"],
+                    gutenberg: ["gutenberg", "Project Gutenberg"],
+                    commons: ["commons", "Wikimedia Commons"],
+                    openalex: ["openalex", "OpenAlex Paper"],
+                    librivox: ["librivox", "LibriVox Audiobook"],
+                    archive: ["", "Internet Archive"]
+                };
+                const [cls, label] = tagMap[item.source] || ["", "Archive"];
+                const tag = document.createElement("span");
+                tag.className = `source-tag${cls ? " " + cls : ""}`;
+                tag.textContent = label;
+                meta.appendChild(tag);
+
+                if (item.creator) {
+                    const c = document.createElement("span");
+                    c.textContent = item.creator.length > 85 ? item.creator.slice(0, 85) + "..." : item.creator;
+                    meta.appendChild(c);
+                }
+                if (item.year) {
+                    const y = document.createElement("span");
+                    y.textContent = String(item.year);
+                    meta.appendChild(y);
+                }
+                if (item.stat) {
+                    const s = document.createElement("span");
+                    s.textContent = item.stat;
+                    meta.appendChild(s);
+                }
+
+                info.appendChild(h3);
+                info.appendChild(meta);
+                main.appendChild(info);
+
+                const actions = document.createElement("div");
+                actions.className = "action-group";
+
+                const drawer = document.createElement("div");
+                drawer.className = "files-drawer hidden";
+
+                if (item.directLinks && item.directLinks.length) {
+                    item.directLinks.forEach((lnk) => {
+                        const a = document.createElement("a");
+                        a.className = "action-btn direct";
+                        a.href = lnk.url;
+                        a.target = "_blank";
+                        a.rel = "noopener noreferrer";
+                        a.textContent = lnk.label;
+                        actions.appendChild(a);
+                    });
+                } else {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "action-btn";
+                    btn.textContent = item.source === "github" ? "Show release" : "Show files";
+                    btn.addEventListener("click", () => {
+                        if (item.source === "github") {
+                            loadGitHubRelease(item.id, drawer, btn);
+                        } else {
+                            loadArchiveFiles(item.id, drawer, btn);
+                        }
+                    });
+                    actions.appendChild(btn);
+                }
+
+                top.appendChild(main);
+                top.appendChild(actions);
+                card.appendChild(top);
+                if (!item.directLinks) card.appendChild(drawer);
+                return card;
+            }
+
+            function renderCards(items, append, hasMore) {
+                if (!append) {
+                    el.liveList.innerHTML = "";
+                    state.totalLoaded = 0;
+                }
+
+                if (!append && !items.length) {
+                    el.liveBadge.textContent = "0 matches";
+                    el.loadMoreWrap.classList.add("hidden");
+                    el.liveList.innerHTML = `<div class="empty-state">No open direct files found for this query. Try a shorter title, check spelling, or switch categories above.</div>`;
+                    return;
+                }
+
+                items.forEach((item) => el.liveList.appendChild(createCard(item)));
+                state.totalLoaded += items.length;
+                el.liveBadge.textContent = `${state.totalLoaded} found`;
+                el.loadMoreWrap.classList.toggle("hidden", !hasMore);
+            }
+
+            async function fetchCategorySources(query, cat, page, append, signalOverride) {
+                let signal = signalOverride;
+                if (!signal) {
+                    if (activeController) activeController.abort();
+                    activeController = new AbortController();
+                    signal = activeController.signal;
+                }
+
+                if (!append) {
+                    el.searchIcon.classList.add("hidden");
+                    el.searchSpinner.classList.remove("hidden");
+                    el.liveBadge.textContent = "Searching...";
+                    el.loadMoreWrap.classList.add("hidden");
+                    el.liveList.innerHTML = `<div class="empty-state"><span class="spinner"></span> Finding direct downloadable files...</div>`;
+                } else {
+                    el.loadMoreBtn.disabled = true;
+                    el.loadMoreBtn.textContent = "Loading...";
+                }
+
+                const sourceNames = {
+                    ebook: "Project Gutenberg + Internet Archive",
+                    papers: "OpenAlex + Internet Archive",
+                    software: "GitHub Releases + Internet Archive",
+                    picture: "Wikimedia Commons + Internet Archive",
+                    video: "Internet Archive Video",
+                    audio: state.isAudiobook ? "LibriVox + Internet Archive Audio" : "Internet Archive Audio",
+                    all: "Internet Archive"
+                };
+                el.liveSubtitle.textContent = sourceNames[cat.id] || "Public archives";
+
+                try {
+                    let merged = [];
+                    let hasMore = false;
+
+                    if (cat.id === "papers") {
+                        const [oa, ia] = await Promise.all([
+                            fetchOpenAlex(query, page, signal),
+                            page === 1 ? fetchArchive(query, "texts", 1, signal) : Promise.resolve({ items: [], hasMore: false })
+                        ]);
+                        if (signal.aborted) return;
+                        merged = [...oa.items, ...ia.items];
+                        hasMore = oa.hasMore;
+                    } else if (page === 1) {
+                        const iaJob = fetchArchive(query, cat.iaType, 1, signal, false);
+                        const extraJobs = [];
+
+                        if (cat.id === "ebook") extraJobs.push(fetchGutendex(query, signal));
+                        if (cat.id === "software") extraJobs.push(fetchGitHub(query, signal));
+                        if (cat.id === "picture") extraJobs.push(fetchCommons(query, signal));
+                        if (cat.id === "audio" && state.isAudiobook) {
+                            extraJobs.push(fetchArchive(query.replace(/\baudiobook\b/gi, "").trim() || query, "audio", 1, signal, true).then((r) => r.items));
+                        }
+
+                        const [iaRes, ...extras] = await Promise.all([iaJob, ...extraJobs]);
+                        if (signal.aborted) return;
+
+                        const seen = new Set();
+                        merged = [...extras.flat(), ...iaRes.items].filter((item) => {
+                            const key = `${item.source}:${item.id}`;
+                            if (seen.has(key)) return false;
+                            seen.add(key);
+                            return true;
+                        });
+                        hasMore = iaRes.hasMore;
+
+                        if (!merged.length && cat.iaType) {
+                            const broad = await fetchArchive(query, "", 1, signal, false);
+                            if (signal.aborted) return;
+                            merged = broad.items;
+                            hasMore = broad.hasMore;
+                        }
+                    } else {
+                        const iaRes = await fetchArchive(query, cat.iaType, page, signal, false);
+                        if (signal.aborted) return;
+                        merged = iaRes.items;
+                        hasMore = iaRes.hasMore;
+                    }
+
+                    renderCards(merged, append, hasMore);
+                } catch (err) {
+                    if (err.name === "AbortError") return;
+                    if (!append) {
+                        el.liveBadge.textContent = "Offline";
+                        el.liveList.innerHTML = `<div class="empty-state">Live lookup timed out. Check your connection and try again.</div>`;
+                    }
+                } finally {
+                    if (!signal.aborted) {
+                        el.searchIcon.classList.remove("hidden");
+                        el.searchSpinner.classList.add("hidden");
+                        el.loadMoreBtn.disabled = false;
+                        el.loadMoreBtn.textContent = "Load more results";
+                    }
+                }
+            }
+
+            async function runSearch(rawInput, forcedCat = null) {
+                let query = (rawInput || "").trim();
+                if (!query) {
+                    el.searchInput.focus();
+                    return;
+                }
+
+                if (activeController) activeController.abort();
+                activeController = new AbortController();
+                const { signal } = activeController;
+
+                clearNotice();
+                state.page = 1;
+                state.isAudiobook = false;
+                el.mainContainer.classList.add("has-results");
+                el.resultsArea.classList.remove("hidden");
+                el.searchIcon.classList.add("hidden");
+                el.searchSpinner.classList.remove("hidden");
+                el.loadMoreWrap.classList.add("hidden");
+                el.liveBadge.textContent = "Detecting...";
+                el.liveList.innerHTML = `<div class="empty-state"><span class="spinner"></span> Identifying what you are looking for...</div>`;
+
+                // Handle pasted URLs gracefully
+                const urlInfo = await resolvePastedUrl(query, signal);
+                if (signal.aborted) return;
+
+                if (urlInfo) {
+                    if (!urlInfo.extractedQuery) {
+                        el.searchIcon.classList.remove("hidden");
+                        el.searchSpinner.classList.add("hidden");
+                        el.liveBadge.textContent = "Link detected";
+                        el.liveList.innerHTML = `<div class="empty-state">This tool searches public archives by title rather than raw URLs. Enter the book, video, song, or software name instead.</div>`;
+                        return;
+                    }
+                    query = urlInfo.extractedQuery;
+                    el.searchInput.value = query;
+                    el.clearBtn.classList.remove("hidden");
+                    showNotice(`Extracted title from ${urlInfo.sourceName}: "${query}"`, null, null, true);
+                }
+
+                state.query = query;
+
+                if (forcedCat && CATEGORIES[forcedCat]) {
+                    state.activeCat = forcedCat;
+                    state.reason = "from link";
+                    renderDetectBar();
+                    syncUrlParams();
+                    saveHistory(query, forcedCat);
+                    await fetchCategorySources(query, CATEGORIES[forcedCat], 1, false, signal);
+                    return;
+                }
+
+                const keywordMatch = detectFromKeywords(query);
+                const wikiRes = await queryWikipedia(query, signal);
+                if (signal.aborted) return;
+
+                if (wikiRes.suggestion && wikiRes.suggestion.toLowerCase() !== query.toLowerCase()) {
+                    showNotice("Did you mean: ", wikiRes.suggestion, () => {
+                        el.searchInput.value = wikiRes.suggestion;
+                        runSearch(wikiRes.suggestion);
+                    }, false);
+                }
+
+                const detected = keywordMatch || wikiRes.detected;
+                if (detected) {
+                    state.activeCat = detected.cat;
+                    state.reason = detected.reason;
+                    state.isAudiobook = Boolean(detected.audiobook);
+                    renderDetectBar();
+                    syncUrlParams();
+                    saveHistory(query, detected.cat);
+                    await fetchCategorySources(query, CATEGORIES[detected.cat], 1, false, signal);
+                    return;
+                }
+
+                try {
+                    const iaRes = await fetchArchive(query, "", 1, signal, false);
+                    if (signal.aborted) return;
+
+                    const inferred = detectFromArchiveDocs(iaRes.items);
+                    state.activeCat = inferred.cat;
+                    state.reason = inferred.reason;
+                    renderDetectBar();
+                    syncUrlParams();
+                    saveHistory(query, inferred.cat);
+
+                    if (inferred.cat === "ebook") {
+                        const books = await fetchGutendex(query, signal);
+                        if (signal.aborted) return;
+                        renderCards([...books, ...iaRes.items], false, iaRes.hasMore);
+                    } else if (inferred.cat === "software") {
+                        const repos = await fetchGitHub(query, signal);
+                        if (signal.aborted) return;
+                        renderCards([...repos, ...iaRes.items], false, iaRes.hasMore);
+                    } else if (inferred.cat === "picture") {
+                        const imgs = await fetchCommons(query, signal);
+                        if (signal.aborted) return;
+                        renderCards([...imgs, ...iaRes.items], false, iaRes.hasMore);
+                    } else {
+                        renderCards(iaRes.items, false, iaRes.hasMore);
+                    }
+                } catch (err) {
+                    if (err.name === "AbortError") return;
+                    el.liveBadge.textContent = "Offline";
+                    el.liveList.innerHTML = `<div class="empty-state">Live lookup timed out. Check your connection and try again.</div>`;
+                } finally {
+                    if (!signal.aborted) {
+                        el.searchIcon.classList.remove("hidden");
+                        el.searchSpinner.classList.add("hidden");
+                    }
+                }
+            }
+
+            function renderHistory() {
+                const items = loadHistory();
+                el.recentSection.classList.toggle("hidden", items.length === 0);
+                el.recentChips.innerHTML = "";
+
+                items.forEach((item) => {
+                    const cat = CATEGORIES[item.cat] || CATEGORIES.all;
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "recent-chip";
+
+                    const qSpan = document.createElement("span");
+                    qSpan.textContent = item.q;
+                    const cSpan = document.createElement("small");
+                    cSpan.textContent = cat.name;
+
+                    btn.appendChild(qSpan);
+                    btn.appendChild(cSpan);
+                    btn.addEventListener("click", () => {
+                        el.searchInput.value = item.q;
+                        el.clearBtn.classList.remove("hidden");
+                        runSearch(item.q);
+                    });
+                    el.recentChips.appendChild(btn);
+                });
+            }
+
+            el.searchInput.addEventListener("input", () => {
+                el.clearBtn.classList.toggle("hidden", el.searchInput.value.trim().length === 0);
             });
-        });
+
+            el.clearBtn.addEventListener("click", () => {
+                el.searchInput.value = "";
+                el.clearBtn.classList.add("hidden");
+                el.searchInput.focus();
+            });
+
+            el.form.addEventListener("submit", (e) => {
+                e.preventDefault();
+                runSearch(el.searchInput.value);
+            });
+
+            el.sortSelect.addEventListener("change", () => {
+                state.sort = el.sortSelect.value;
+                state.page = 1;
+                syncUrlParams();
+                if (state.query) {
+                    fetchCategorySources(state.query, CATEGORIES[state.activeCat] || CATEGORIES.all, 1, false);
+                }
+            });
+
+            el.loadMoreBtn.addEventListener("click", () => {
+                if (!state.query) return;
+                state.page += 1;
+                fetchCategorySources(state.query, CATEGORIES[state.activeCat] || CATEGORIES.all, state.page, true);
+            });
+
+            el.clearHistoryBtn.addEventListener("click", () => {
+                try { localStorage.removeItem(STORAGE_HISTORY); } catch (_) {}
+                renderHistory();
+            });
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "/" && document.activeElement !== el.searchInput) {
+                    e.preventDefault();
+                    el.searchInput.focus();
+                    el.searchInput.select();
+                }
+            });
+
+            renderHistory();
+
+            const params = new URLSearchParams(window.location.search);
+            const pSort = params.get("sort");
+            const pCat = params.get("cat");
+            const pQ = params.get("q");
+
+            if (pSort && ["popular", "newest", "relevance"].includes(pSort)) {
+                state.sort = pSort;
+                el.sortSelect.value = pSort;
+            }
+            if (pQ) {
+                el.searchInput.value = pQ;
+                el.clearBtn.classList.remove("hidden");
+                runSearch(pQ, pCat && CATEGORIES[pCat] ? pCat : null);
+            }
+        })();
     </script>
 </body>
 </html>
