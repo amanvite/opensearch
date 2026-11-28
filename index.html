@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OpenDir Finder - Direct File &amp; Archive Search</title>
+    <title>OpenFetch - Direct File &amp; Archive Search</title>
     <meta name="description" content="Auto-detecting search tool for direct downloads across books, papers, videos, music, software, and images from public archives.">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="OpenDir Finder - Direct File &amp; Archive Search">
+    <meta property="og:title" content="OpenFetch - Direct File &amp; Archive Search">
     <meta property="og:description" content="Search books, research papers, movies, music, software, and images with direct downloads and zero tracking.">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="OpenDir Finder - Direct File &amp; Archive Search">
+    <meta name="twitter:title" content="OpenFetch - Direct File &amp; Archive Search">
     <meta name="twitter:description" content="Auto-detecting search tool for direct downloads from public archives. 100% client-side, zero tracking.">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234285F4'/%3E%3Cpath d='M16 22a4 4 0 0 1 4-4h10l4 4h10a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V22z' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234285F4'/%3E%3Cpath d='M32 16v22m0 0l-9-9m9 9l9-9M18 46h28' fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <style>
         :root {
             --blue: #4285F4;
@@ -65,18 +65,19 @@
         }
 
         .logo {
-            font-size: 72px;
+            font-size: 68px;
             font-weight: 500;
             letter-spacing: -2px;
             margin: 0 0 28px;
             user-select: none;
             text-align: center;
             line-height: 1;
+            cursor: pointer;
             transition: font-size 200ms ease, margin 200ms ease;
         }
 
         .main-container.has-results .logo {
-            font-size: 44px;
+            font-size: 42px;
             margin-bottom: 18px;
         }
 
@@ -84,19 +85,6 @@
         .logo span:nth-child(2) { color: var(--red); }
         .logo span:nth-child(3) { color: var(--yellow); }
         .logo span:nth-child(4) { color: var(--blue); }
-
-        .logo-sub {
-            display: block;
-            font-size: 22px;
-            color: var(--text-muted);
-            letter-spacing: 0;
-            margin-top: -4px;
-            font-weight: 400;
-        }
-
-        .main-container.has-results .logo-sub {
-            font-size: 15px;
-        }
 
         .search-wrapper {
             width: 100%;
@@ -219,38 +207,12 @@
             padding: 0;
         }
 
-        .detect-bar {
-            margin-top: 12px;
+        .cat-bar {
+            margin-top: 14px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 9px 14px;
-            background: var(--bg-subtle);
-            border: 1px solid #eceef0;
-            border-radius: 14px;
-            flex-wrap: wrap;
-        }
-
-        .detect-info {
-            display: flex;
-            align-items: center;
+            justify-content: center;
             gap: 6px;
-            font-size: 13px;
-            color: var(--text-main);
-            min-width: 0;
-            flex-wrap: wrap;
-        }
-
-        .detect-reason {
-            color: var(--text-muted);
-            font-size: 12.5px;
-        }
-
-        .cat-pills {
-            display: flex;
-            align-items: center;
-            gap: 5px;
             flex-wrap: wrap;
         }
 
@@ -259,8 +221,8 @@
             background: var(--bg);
             color: var(--text-muted);
             font: inherit;
-            font-size: 12px;
-            padding: 4px 10px;
+            font-size: 13px;
+            padding: 5px 14px;
             border-radius: 999px;
             cursor: pointer;
             transition: all 130ms ease;
@@ -268,6 +230,7 @@
 
         .cat-pill:hover {
             color: var(--text-main);
+            background: var(--bg-subtle);
             border-color: #c6cacf;
         }
 
@@ -772,8 +735,7 @@
         }
 
         @media (max-width: 640px) {
-            .logo { font-size: 52px; margin-bottom: 22px; }
-            .logo-sub { font-size: 18px; }
+            .logo { font-size: 48px; margin-bottom: 22px; }
             .result-top { flex-direction: column; }
             .file-row { flex-wrap: wrap; }
         }
@@ -782,9 +744,8 @@
 <body>
 
     <main class="main-container" id="mainContainer">
-        <h1 class="logo" aria-label="OpenDir Finder">
-            <span>O</span><span>p</span><span>e</span><span>n</span>Dir
-            <span class="logo-sub">Finder</span>
+        <h1 class="logo" id="logoBtn" aria-label="OpenFetch">
+            <span>O</span><span>p</span><span>e</span><span>n</span>Fetch
         </h1>
 
         <div class="search-wrapper">
@@ -820,13 +781,7 @@
 
             <div class="notice-banner hidden" id="noticeBanner" aria-live="polite"></div>
 
-            <div class="detect-bar hidden" id="detectBar">
-                <div class="detect-info">
-                    <strong id="detectLabel">Detected: Books</strong>
-                    <span class="detect-reason" id="detectReason"></span>
-                </div>
-                <div class="cat-pills" id="catPills" role="group" aria-label="Switch category"></div>
-            </div>
+            <div class="cat-bar hidden" id="catBar" role="group" aria-label="Category filter"></div>
 
             <section class="results-area hidden" id="resultsArea" aria-live="polite">
                 <div class="panel">
@@ -838,9 +793,9 @@
                         <div class="panel-controls">
                             <span class="panel-sub" id="liveSubtitle"></span>
                             <select class="sort-select" id="sortSelect" aria-label="Sort results">
+                                <option value="relevance">Relevance</option>
                                 <option value="popular">Most popular</option>
                                 <option value="newest">Newest</option>
-                                <option value="relevance">Relevance</option>
                             </select>
                         </div>
                     </div>
@@ -861,11 +816,11 @@
 
             <footer class="footer-links">
                 <span class="hint">Auto-detects books, papers, movies, music, software, and images &middot; Press <kbd>/</kbd> to search</span>
-                <a href="https://github.com/amanvite/open-directory-finder" target="_blank" rel="noopener noreferrer" class="footer-link">
+                <a href="https://github.com/amanvite/openfetch" target="_blank" rel="noopener noreferrer" class="footer-link">
                     <svg class="svg-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
                     </svg>
-                    amanvite/open-directory-finder
+                    amanvite/openfetch
                 </a>
             </footer>
         </div>
@@ -873,7 +828,7 @@
 
     <script>
         (() => {
-            const STORAGE_HISTORY = "odf_history_v5";
+            const STORAGE_HISTORY = "openfetch_history_v1";
             const MAX_HISTORY = 6;
             const PAGE_SIZE = 10;
             const WIKI_TIMEOUT_MS = 2400;
@@ -881,16 +836,16 @@
             const EXTRA_API_TIMEOUT_MS = 3500;
 
             const CATEGORIES = {
+                all: { id: "all", name: "All", iaType: "", exts: [] },
                 ebook: { id: "ebook", name: "Books", iaType: "texts", exts: ["pdf", "epub", "mobi", "cbz", "cbr", "djvu"] },
                 papers: { id: "papers", name: "Papers", iaType: "texts", exts: ["pdf"] },
                 video: { id: "video", name: "Video", iaType: "movies", exts: ["mp4", "mkv", "avi", "mov", "webm"] },
                 audio: { id: "audio", name: "Music", iaType: "audio", exts: ["mp3", "flac", "wav", "m4a", "ogg"] },
                 software: { id: "software", name: "Software", iaType: "software", exts: ["zip", "7z", "rar", "iso", "exe", "dmg", "apk"] },
-                picture: { id: "picture", name: "Images", iaType: "image", exts: ["jpg", "png", "webp", "svg", "gif"] },
-                all: { id: "all", name: "All", iaType: "", exts: [] }
+                picture: { id: "picture", name: "Images", iaType: "image", exts: ["jpg", "png", "webp", "svg", "gif"] }
             };
 
-            const CAT_ORDER = ["ebook", "papers", "video", "audio", "software", "picture", "all"];
+            const CAT_ORDER = ["all", "ebook", "papers", "video", "audio", "software", "picture"];
 
             const IA_TO_CAT = {
                 texts: "ebook",
@@ -905,33 +860,34 @@
             const VIDEO_PREVIEW_EXTS = new Set(["mp4", "webm", "ogv"]);
             const IMAGE_PREVIEW_EXTS = new Set(["jpg", "jpeg", "png", "webp", "gif", "svg"]);
 
-            const SKIP_FILE_REGEX = /\.(xml|sqlite|torrent|json|log|sha1|md5|txt\.gz)$/i;
-            const SKIP_NAME_REGEX = /(__ia_thumb|_meta\.|_files\.|_scandata|_djvu\.|_abbyy|_hocr|_jp2\.zip|itemimage)/i;
+            const INTENT_STRIP_REGEX = /\b(full\s+movie|movie|film|web\s+series|tv\s+series|book|ebook|pdf|epub|mobi|audiobook|mp3|flac|song|download|free|software|installer|paper|research\s+paper)\b/gi;
+            const SKIP_FILE_REGEX = /\.(xml|sqlite|torrent|json|log|sha1|md5|txt\.gz|html\.gz|mrc)$/i;
+            const SKIP_NAME_REGEX = /(__ia_thumb|_meta\.|_files\.|_scandata|_djvu|_abbyy|_hocr|_chocr|_daisy|_jp2\.zip|_marc|_lcpdf|_encrypted|itemimage)/i;
 
             const state = {
-                query: "",
+                rawQuery: "",
+                searchQuery: "",
                 activeCat: "all",
-                reason: "",
-                sort: "popular",
+                sort: "relevance",
                 page: 1,
                 totalLoaded: 0,
-                isAudiobook: false
+                isAudiobook: false,
+                iaFallbackMode: false
             };
 
             let activeController = null;
+            let activeSearchId = 0;
 
             const el = {
                 mainContainer: document.getElementById("mainContainer"),
+                logoBtn: document.getElementById("logoBtn"),
                 form: document.getElementById("searchForm"),
                 searchInput: document.getElementById("searchInput"),
                 clearBtn: document.getElementById("clearBtn"),
                 searchIcon: document.getElementById("searchIcon"),
                 searchSpinner: document.getElementById("searchSpinner"),
                 noticeBanner: document.getElementById("noticeBanner"),
-                detectBar: document.getElementById("detectBar"),
-                detectLabel: document.getElementById("detectLabel"),
-                detectReason: document.getElementById("detectReason"),
-                catPills: document.getElementById("catPills"),
+                catBar: document.getElementById("catBar"),
                 resultsArea: document.getElementById("resultsArea"),
                 liveBadge: document.getElementById("liveBadge"),
                 liveSubtitle: document.getElementById("liveSubtitle"),
@@ -953,6 +909,10 @@
                 return `${val >= 10 || i === 0 ? Math.round(val) : val.toFixed(1)} ${units[i]}`;
             }
 
+            function normalizePlain(str) {
+                return (str || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+            }
+
             function fetchWithTimeout(url, ms, parentSignal, options = {}) {
                 const controller = new AbortController();
                 const timer = setTimeout(() => controller.abort(), ms);
@@ -966,14 +926,50 @@
             }
 
             function syncUrlParams() {
-                if (!window.history?.replaceState || !state.query) return;
+                if (!window.history?.replaceState) return;
                 try {
                     const url = new URL(window.location.href);
-                    url.searchParams.set("q", state.query);
-                    url.searchParams.set("cat", state.activeCat);
-                    url.searchParams.set("sort", state.sort);
+                    if (!state.rawQuery) {
+                        url.searchParams.delete("q");
+                        url.searchParams.delete("cat");
+                        url.searchParams.delete("sort");
+                    } else {
+                        url.searchParams.set("q", state.rawQuery);
+                        url.searchParams.set("cat", state.activeCat);
+                        url.searchParams.set("sort", state.sort);
+                    }
                     window.history.replaceState({}, "", url.toString());
                 } catch (_) {}
+            }
+
+            function resetToHome() {
+                if (activeController) {
+                    activeController.abort();
+                    activeController = null;
+                }
+                activeSearchId += 1;
+
+                state.rawQuery = "";
+                state.searchQuery = "";
+                state.activeCat = "all";
+                state.page = 1;
+                state.totalLoaded = 0;
+                state.isAudiobook = false;
+                state.iaFallbackMode = false;
+
+                el.searchInput.value = "";
+                el.clearBtn.classList.add("hidden");
+                el.searchIcon.classList.remove("hidden");
+                el.searchSpinner.classList.add("hidden");
+                el.mainContainer.classList.remove("has-results");
+                el.catBar.classList.add("hidden");
+                el.catBar.innerHTML = "";
+                el.resultsArea.classList.add("hidden");
+                el.liveList.innerHTML = "";
+                el.loadMoreWrap.classList.add("hidden");
+                clearNotice();
+                syncUrlParams();
+                el.searchInput.focus();
             }
 
             function loadHistory() {
@@ -1028,7 +1024,6 @@
                     return null;
                 }
 
-                // Try public oEmbed to grab a video or media title cleanly
                 if (/(youtube\.com|youtu\.be|vimeo\.com|soundcloud\.com)/i.test(parsed.hostname)) {
                     try {
                         const res = await fetchWithTimeout(
@@ -1048,7 +1043,6 @@
                     } catch (_) {}
                 }
 
-                // Fallback: extract readable words from the URL path slug
                 const slug = decodeURIComponent(parsed.pathname)
                     .split("/")
                     .filter((seg) => seg && !/^(watch|wiki|details|article|post|blog|p|dp)$/i.test(seg))
@@ -1073,77 +1067,73 @@
                 };
             }
 
+            function stripIntentWords(rawQuery) {
+                const stripped = rawQuery.replace(INTENT_STRIP_REGEX, " ").replace(/\s+/g, " ").trim();
+                return stripped.length >= 2 ? stripped : rawQuery.trim();
+            }
+
             function detectFromKeywords(rawQuery) {
                 const q = rawQuery.toLowerCase();
-                if (/\b(audiobook|librivox)\b/.test(q)) {
-                    return { cat: "audio", reason: "audiobook keywords", audiobook: true };
-                }
-                if (/\b(paper|research paper|journal|thesis|dissertation|arxiv|doi|preprint|study|clinical trial|whitepaper)\b/.test(q)) {
-                    return { cat: "papers", reason: "research paper keywords" };
-                }
-                if (/\b(mp3|flac|wav|ogg|m4a|aac|song|album|soundtrack|ost|podcast|discography|remix|lyrics)\b/.test(q)) {
-                    return { cat: "audio", reason: "audio keywords" };
-                }
-                if (/\b(pdf|epub|mobi|cbz|cbr|djvu|book|ebook|novel|manga|manhwa|comic|textbook|edition|handbook|manual)\b/.test(q)) {
-                    return { cat: "ebook", reason: "book keywords" };
-                }
-                if (/\b(mkv|mp4|avi|mov|1080p|720p|4k|2160p|bluray|webrip|web-dl|movie|film|season|episode|s\d{1,2}e\d{1,2}|series|anime|documentary)\b/.test(q)) {
-                    return { cat: "video", reason: "video keywords" };
-                }
-                if (/\b(exe|apk|dmg|iso|zip|7z|rar|msi|deb|appimage|software|installer|portable|firmware|rom|emulator|driver|game|plugin|v\d+\.\d+)\b/.test(q)) {
-                    return { cat: "software", reason: "software keywords" };
-                }
-                if (/\b(png|jpg|jpeg|webp|svg|psd|gif|wallpaper|wallpapers|icon|icons|vector|sprite|texture|mockup|photo|transparent)\b/.test(q)) {
-                    return { cat: "picture", reason: "image keywords" };
-                }
+                if (/\b(audiobook|librivox)\b/.test(q)) return { cat: "audio", audiobook: true };
+                if (/\b(paper|research paper|journal|thesis|dissertation|arxiv|doi|preprint|study|clinical trial|whitepaper)\b/.test(q)) return { cat: "papers" };
+                if (/\b(mp3|flac|wav|ogg|m4a|aac|song|album|soundtrack|ost|podcast|discography|remix|lyrics)\b/.test(q)) return { cat: "audio" };
+                if (/\b(pdf|epub|mobi|cbz|cbr|djvu|book|ebook|novel|manga|manhwa|comic|textbook|edition|handbook|manual)\b/.test(q)) return { cat: "ebook" };
+                if (/\b(mkv|mp4|avi|mov|1080p|720p|4k|2160p|bluray|webrip|web-dl|movie|film|season|episode|s\d{1,2}e\d{1,2}|series|anime|documentary)\b/.test(q)) return { cat: "video" };
+                if (/\b(exe|apk|dmg|iso|zip|7z|rar|msi|deb|appimage|software|installer|portable|firmware|rom|emulator|driver|game|plugin|v\d+\.\d+)\b/.test(q)) return { cat: "software" };
+                if (/\b(png|jpg|jpeg|webp|svg|psd|gif|wallpaper|wallpapers|icon|icons|vector|sprite|texture|mockup|photo|transparent)\b/.test(q)) return { cat: "picture" };
                 return null;
+            }
+
+            function isDisambiguationPage(page) {
+                const desc = (page.description || "").toLowerCase();
+                const ext = (page.extract || "").toLowerCase();
+                return desc.includes("topics referred to by the same term") ||
+                    desc.includes("disambiguation") ||
+                    ext.includes("may refer to:");
             }
 
             function classifyWikiText(text) {
                 const t = (text || "").toLowerCase();
                 if (!t) return null;
 
-                if (/\b(video game|role-playing game|first-person shooter|software|media player|web browser|operating system|mobile app|application|computer program|text editor|code editor|ide|game engine|emulator|open-source|freeware|utility)\b/.test(t)) {
-                    return "software";
-                }
-                if (/\b(scientific paper|academic journal|research paper|theorem|hypothesis|algorithm|machine learning|neural network)\b/.test(t)) {
-                    return "papers";
-                }
-                if (/\b(book|novel|novella|non-fiction|self-help|textbook|memoir|biography|autobiography|comic book|manga|manhwa|graphic novel|anthology|poetry collection|encyclopedia|treatise|written by)\b/.test(t)) {
-                    return "ebook";
-                }
-                if (/\b(film|movie|television series|tv series|television show|miniseries|animated series|anime series|sitcom|documentary|web series|motion picture|directed by)\b/.test(t)) {
-                    return "video";
-                }
-                if (/\b(song|single|studio album|album|extended play|mixtape|soundtrack|symphony|podcast|discography|musical composition|band|singer|rapper|musician|composer)\b/.test(t)) {
-                    return "audio";
-                }
-                if (/\b(painting|photograph|artwork|mural|poster|illustration)\b/.test(t)) {
-                    return "picture";
-                }
+                if (/\b(video game|role-playing game|first-person shooter|software|media player|web browser|operating system|mobile app|application|computer program|text editor|code editor|ide|game engine|emulator|open-source|freeware|utility)\b/.test(t)) return "software";
+                if (/\b(scientific paper|academic journal|research paper|theorem|hypothesis|algorithm|machine learning|neural network)\b/.test(t)) return "papers";
+                if (/\b(book|novel|novella|non-fiction|self-help|textbook|memoir|biography|autobiography|comic book|manga|manhwa|graphic novel|anthology|poetry collection|encyclopedia|treatise|written by)\b/.test(t)) return "ebook";
+                if (/\b(film|movie|television series|tv series|television show|miniseries|animated series|anime series|sitcom|documentary|web series|motion picture|directed by)\b/.test(t)) return "video";
+                if (/\b(song|single|studio album|album|extended play|mixtape|soundtrack|symphony|podcast|discography|musical composition|band|singer|rapper|musician|composer)\b/.test(t)) return "audio";
+                if (/\b(painting|photograph|artwork|mural|poster|illustration)\b/.test(t)) return "picture";
                 return null;
             }
 
             async function queryWikipedia(query, signal) {
                 try {
-                    const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=1&srinfo=suggestion&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=3&prop=description|extracts&exintro=1&explaintext=1&exsentences=1&format=json&formatversion=2&origin=*`;
+                    const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=1&srinfo=suggestion&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=4&prop=description|extracts&exintro=1&explaintext=1&exsentences=1&format=json&formatversion=2&origin=*`;
                     const res = await fetchWithTimeout(url, WIKI_TIMEOUT_MS, signal);
                     if (!res.ok) return { detected: null, suggestion: null };
                     const data = await res.json();
 
-                    const suggestion = data?.query?.searchinfo?.suggestion || null;
                     const pages = (data?.query?.pages || []).sort((a, b) => (a.index || 99) - (b.index || 99));
+                    const normQuery = normalizePlain(query);
+                    const hasExactTitle = pages.some((p) => {
+                        const nt = normalizePlain(p.title);
+                        return nt === normQuery || nt.startsWith(normQuery + " ");
+                    });
+
+                    let suggestion = data?.query?.searchinfo?.suggestion || null;
+                    if (hasExactTitle || (suggestion && normalizePlain(suggestion) === normQuery)) {
+                        suggestion = null;
+                    }
+
+                    if (pages.length && isDisambiguationPage(pages[0])) {
+                        return { detected: null, suggestion };
+                    }
 
                     let detected = null;
                     for (const page of pages) {
-                        const fromDesc = classifyWikiText(page.description);
-                        if (fromDesc) {
-                            detected = { cat: fromDesc, reason: page.description };
-                            break;
-                        }
-                        const fromExtract = classifyWikiText(page.extract);
-                        if (fromExtract) {
-                            detected = { cat: fromExtract, reason: page.description || page.title };
+                        if (isDisambiguationPage(page)) continue;
+                        const cat = classifyWikiText(page.description) || classifyWikiText(page.extract);
+                        if (cat) {
+                            detected = { cat };
                             break;
                         }
                     }
@@ -1161,20 +1151,16 @@
                     if (mapped) counts[mapped] = (counts[mapped] || 0) + 1;
                 });
                 const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-                return best ? { cat: best[0], reason: "top archive matches" } : { cat: "all", reason: "" };
+                return best ? best[0] : "all";
             }
 
-            function renderDetectBar() {
-                if (!state.query) {
-                    el.detectBar.classList.add("hidden");
+            function renderCategoryBar() {
+                if (!state.rawQuery) {
+                    el.catBar.classList.add("hidden");
                     return;
                 }
 
-                const active = CATEGORIES[state.activeCat] || CATEGORIES.all;
-                el.detectLabel.textContent = `Detected: ${active.name}`;
-                el.detectReason.textContent = state.reason ? `(${state.reason})` : "";
-
-                el.catPills.innerHTML = "";
+                el.catBar.innerHTML = "";
                 CAT_ORDER.forEach((id) => {
                     const cat = CATEGORIES[id];
                     const btn = document.createElement("button");
@@ -1184,29 +1170,48 @@
                     btn.addEventListener("click", () => {
                         if (state.activeCat === id) return;
                         state.activeCat = id;
-                        state.reason = "manual selection";
                         state.page = 1;
-                        renderDetectBar();
+                        state.iaFallbackMode = false;
+                        renderCategoryBar();
                         syncUrlParams();
-                        fetchCategorySources(state.query, CATEGORIES[id], 1, false);
+                        fetchCategorySources(state.searchQuery, CATEGORIES[id], 1, false);
                     });
-                    el.catPills.appendChild(btn);
+                    el.catBar.appendChild(btn);
                 });
 
-                el.detectBar.classList.remove("hidden");
+                el.catBar.classList.remove("hidden");
+            }
+
+            function buildArchiveQuery(query, titleOnly) {
+                const cleaned = query.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, " ").trim();
+                const tokens = cleaned.split(/\s+/).filter(Boolean);
+                if (!tokens.length) return "";
+
+                const phrase = tokens.join(" ");
+                if (titleOnly) {
+                    if (tokens.length === 1) return `title:(${tokens[0]})`;
+                    const allInTitle = tokens.map((t) => `title:(${t})`).join(" AND ");
+                    return `(title:("${phrase}")^5 OR (${allInTitle}))`;
+                }
+
+                if (tokens.length === 1) {
+                    return `(title:(${tokens[0]})^4 OR subject:(${tokens[0]})^2 OR ${tokens[0]})`;
+                }
+                return `(title:("${phrase}")^6 OR "${phrase}"^3 OR (${tokens.join(" AND ")}))`;
             }
 
             function getArchiveSortParam() {
                 if (state.sort === "newest") return "&sort[]=date+desc";
-                if (state.sort === "relevance") return "";
-                return "&sort[]=downloads+desc";
+                if (state.sort === "popular") return "&sort[]=downloads+desc";
+                return "";
             }
 
-            async function fetchArchive(query, iaType, page, signal, librivoxOnly = false) {
-                const safeQuery = query.replace(/[()[\]{}^~"\\]/g, " ").trim();
-                if (!safeQuery) return { items: [], hasMore: false };
+            async function fetchArchive(query, iaType, page, signal, options = {}) {
+                const { titleOnly = true, librivoxOnly = false } = options;
+                const expr = buildArchiveQuery(query, titleOnly);
+                if (!expr) return { items: [], hasMore: false };
 
-                const qParts = [`(${safeQuery})`, "NOT access-restricted-item:true"];
+                const qParts = [expr, "NOT access-restricted-item:true"];
                 if (iaType) qParts.push(`mediatype:${iaType}`);
                 if (librivoxOnly) qParts.push("collection:librivoxaudio");
 
@@ -1239,6 +1244,22 @@
                 return { items, hasMore: page * PAGE_SIZE < numFound };
             }
 
+            async function fetchArchiveSmart(query, iaType, page, signal, librivoxOnly = false) {
+                if (page === 1) {
+                    state.iaFallbackMode = false;
+                    const strict = await fetchArchive(query, iaType, 1, signal, { titleOnly: true, librivoxOnly });
+                    if (strict.items.length > 0) return strict;
+
+                    state.iaFallbackMode = true;
+                    return fetchArchive(query, iaType, 1, signal, { titleOnly: false, librivoxOnly });
+                }
+
+                return fetchArchive(query, iaType, page, signal, {
+                    titleOnly: !state.iaFallbackMode,
+                    librivoxOnly
+                });
+            }
+
             async function fetchOpenAlex(query, page, signal) {
                 try {
                     const sortMap = {
@@ -1246,7 +1267,7 @@
                         newest: "publication_year:desc",
                         relevance: "relevance_score:desc"
                     };
-                    const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&filter=is_oa:true&sort=${sortMap[state.sort] || "cited_by_count:desc"}&per-page=${PAGE_SIZE}&page=${page}`;
+                    const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&filter=is_oa:true&sort=${sortMap[state.sort] || "relevance_score:desc"}&per-page=${PAGE_SIZE}&page=${page}`;
                     const res = await fetchWithTimeout(url, EXTRA_API_TIMEOUT_MS, signal);
                     if (!res.ok) return { items: [], hasMore: false };
                     const data = await res.json();
@@ -1326,7 +1347,7 @@
 
             async function fetchGitHub(query, signal) {
                 try {
-                    const sortParam = state.sort === "newest" ? "updated" : (state.sort === "relevance" ? "" : "stars");
+                    const sortParam = state.sort === "newest" ? "updated" : (state.sort === "popular" ? "stars" : "");
                     const res = await fetchWithTimeout(
                         `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}${sortParam ? "&sort=" + sortParam : ""}&per_page=5`,
                         EXTRA_API_TIMEOUT_MS,
@@ -1416,18 +1437,21 @@
                     const data = await res.json();
                     const rawFiles = Array.isArray(data.result) ? data.result : [];
                     const preferredExts = (CATEGORIES[state.activeCat] || CATEGORIES.all).exts;
+                    const queryTokens = normalizePlain(state.searchQuery).split(" ").filter((t) => t.length >= 2);
 
                     const files = rawFiles
                         .filter((f) => f?.name && !SKIP_FILE_REGEX.test(f.name) && !SKIP_NAME_REGEX.test(f.name))
                         .map((f) => {
                             const ext = (f.name.split(".").pop() || "").toLowerCase();
-                            const score = preferredExts.includes(ext) ? 2 : (f.source === "original" ? 1 : 0);
+                            const normName = normalizePlain(f.name);
+                            const nameHits = queryTokens.reduce((acc, tok) => acc + (normName.includes(tok) ? 1 : 0), 0);
+                            const extScore = preferredExts.includes(ext) ? 3 : (f.source === "original" ? 1 : 0);
                             const safePath = f.name.split("/").map(encodeURIComponent).join("/");
                             return {
                                 name: f.name,
                                 ext,
                                 size: f.size,
-                                score,
+                                score: nameHits * 2 + extScore,
                                 numSize: Number(f.size) || 0,
                                 url: `https://archive.org/download/${encodeURIComponent(identifier)}/${safePath}`
                             };
@@ -1561,8 +1585,7 @@
                     };
 
                     if (uniqueExts.length > 1) {
-                        const chips = ["all", ...uniqueExts];
-                        chips.forEach((ext) => {
+                        ["all", ...uniqueExts].forEach((ext) => {
                             const btn = document.createElement("button");
                             btn.type = "button";
                             btn.className = `filter-chip${ext === "all" ? " active" : ""}`;
@@ -1800,12 +1823,15 @@
                 el.loadMoreWrap.classList.toggle("hidden", !hasMore);
             }
 
-            async function fetchCategorySources(query, cat, page, append, signalOverride) {
+            async function fetchCategorySources(query, cat, page, append, signalOverride, searchIdOverride) {
                 let signal = signalOverride;
+                let searchId = searchIdOverride;
+
                 if (!signal) {
                     if (activeController) activeController.abort();
                     activeController = new AbortController();
                     signal = activeController.signal;
+                    searchId = ++activeSearchId;
                 }
 
                 if (!append) {
@@ -1837,24 +1863,24 @@
                     if (cat.id === "papers") {
                         const [oa, ia] = await Promise.all([
                             fetchOpenAlex(query, page, signal),
-                            page === 1 ? fetchArchive(query, "texts", 1, signal) : Promise.resolve({ items: [], hasMore: false })
+                            page === 1 ? fetchArchiveSmart(query, "texts", 1, signal, false) : Promise.resolve({ items: [], hasMore: false })
                         ]);
-                        if (signal.aborted) return;
+                        if (signal.aborted || searchId !== activeSearchId) return;
                         merged = [...oa.items, ...ia.items];
                         hasMore = oa.hasMore;
                     } else if (page === 1) {
-                        const iaJob = fetchArchive(query, cat.iaType, 1, signal, false);
+                        const iaJob = fetchArchiveSmart(query, cat.iaType, 1, signal, false);
                         const extraJobs = [];
 
                         if (cat.id === "ebook") extraJobs.push(fetchGutendex(query, signal));
                         if (cat.id === "software") extraJobs.push(fetchGitHub(query, signal));
                         if (cat.id === "picture") extraJobs.push(fetchCommons(query, signal));
                         if (cat.id === "audio" && state.isAudiobook) {
-                            extraJobs.push(fetchArchive(query.replace(/\baudiobook\b/gi, "").trim() || query, "audio", 1, signal, true).then((r) => r.items));
+                            extraJobs.push(fetchArchiveSmart(query, "audio", 1, signal, true).then((r) => r.items));
                         }
 
                         const [iaRes, ...extras] = await Promise.all([iaJob, ...extraJobs]);
-                        if (signal.aborted) return;
+                        if (signal.aborted || searchId !== activeSearchId) return;
 
                         const seen = new Set();
                         merged = [...extras.flat(), ...iaRes.items].filter((item) => {
@@ -1866,27 +1892,27 @@
                         hasMore = iaRes.hasMore;
 
                         if (!merged.length && cat.iaType) {
-                            const broad = await fetchArchive(query, "", 1, signal, false);
-                            if (signal.aborted) return;
+                            const broad = await fetchArchiveSmart(query, "", 1, signal, false);
+                            if (signal.aborted || searchId !== activeSearchId) return;
                             merged = broad.items;
                             hasMore = broad.hasMore;
                         }
                     } else {
-                        const iaRes = await fetchArchive(query, cat.iaType, page, signal, false);
-                        if (signal.aborted) return;
+                        const iaRes = await fetchArchiveSmart(query, cat.iaType, page, signal, false);
+                        if (signal.aborted || searchId !== activeSearchId) return;
                         merged = iaRes.items;
                         hasMore = iaRes.hasMore;
                     }
 
                     renderCards(merged, append, hasMore);
                 } catch (err) {
-                    if (err.name === "AbortError") return;
+                    if (err.name === "AbortError" || searchId !== activeSearchId) return;
                     if (!append) {
                         el.liveBadge.textContent = "Offline";
                         el.liveList.innerHTML = `<div class="empty-state">Live lookup timed out. Check your connection and try again.</div>`;
                     }
                 } finally {
-                    if (!signal.aborted) {
+                    if (!signal.aborted && searchId === activeSearchId) {
                         el.searchIcon.classList.remove("hidden");
                         el.searchSpinner.classList.add("hidden");
                         el.loadMoreBtn.disabled = false;
@@ -1905,28 +1931,29 @@
                 if (activeController) activeController.abort();
                 activeController = new AbortController();
                 const { signal } = activeController;
+                const searchId = ++activeSearchId;
 
                 clearNotice();
                 state.page = 1;
                 state.isAudiobook = false;
+                state.iaFallbackMode = false;
                 el.mainContainer.classList.add("has-results");
                 el.resultsArea.classList.remove("hidden");
                 el.searchIcon.classList.add("hidden");
                 el.searchSpinner.classList.remove("hidden");
                 el.loadMoreWrap.classList.add("hidden");
-                el.liveBadge.textContent = "Detecting...";
-                el.liveList.innerHTML = `<div class="empty-state"><span class="spinner"></span> Identifying what you are looking for...</div>`;
+                el.liveBadge.textContent = "Searching...";
+                el.liveList.innerHTML = `<div class="empty-state"><span class="spinner"></span> Finding direct downloadable files...</div>`;
 
-                // Handle pasted URLs gracefully
                 const urlInfo = await resolvePastedUrl(query, signal);
-                if (signal.aborted) return;
+                if (signal.aborted || searchId !== activeSearchId) return;
 
                 if (urlInfo) {
                     if (!urlInfo.extractedQuery) {
                         el.searchIcon.classList.remove("hidden");
                         el.searchSpinner.classList.add("hidden");
                         el.liveBadge.textContent = "Link detected";
-                        el.liveList.innerHTML = `<div class="empty-state">This tool searches public archives by title rather than raw URLs. Enter the book, video, song, or software name instead.</div>`;
+                        el.liveList.innerHTML = `<div class="empty-state">OpenFetch searches public archives by title rather than raw URLs. Enter the book, video, song, or software name instead.</div>`;
                         return;
                     }
                     query = urlInfo.extractedQuery;
@@ -1935,23 +1962,25 @@
                     showNotice(`Extracted title from ${urlInfo.sourceName}: "${query}"`, null, null, true);
                 }
 
-                state.query = query;
+                const keywordMatch = detectFromKeywords(query);
+                const cleanedQuery = keywordMatch ? stripIntentWords(query) : query;
+
+                state.rawQuery = query;
+                state.searchQuery = cleanedQuery;
 
                 if (forcedCat && CATEGORIES[forcedCat]) {
                     state.activeCat = forcedCat;
-                    state.reason = "from link";
-                    renderDetectBar();
+                    renderCategoryBar();
                     syncUrlParams();
                     saveHistory(query, forcedCat);
-                    await fetchCategorySources(query, CATEGORIES[forcedCat], 1, false, signal);
+                    await fetchCategorySources(cleanedQuery, CATEGORIES[forcedCat], 1, false, signal, searchId);
                     return;
                 }
 
-                const keywordMatch = detectFromKeywords(query);
-                const wikiRes = await queryWikipedia(query, signal);
-                if (signal.aborted) return;
+                const wikiRes = await queryWikipedia(cleanedQuery, signal);
+                if (signal.aborted || searchId !== activeSearchId) return;
 
-                if (wikiRes.suggestion && wikiRes.suggestion.toLowerCase() !== query.toLowerCase()) {
+                if (wikiRes.suggestion && normalizePlain(wikiRes.suggestion) !== normalizePlain(cleanedQuery)) {
                     showNotice("Did you mean: ", wikiRes.suggestion, () => {
                         el.searchInput.value = wikiRes.suggestion;
                         runSearch(wikiRes.suggestion);
@@ -1961,47 +1990,45 @@
                 const detected = keywordMatch || wikiRes.detected;
                 if (detected) {
                     state.activeCat = detected.cat;
-                    state.reason = detected.reason;
                     state.isAudiobook = Boolean(detected.audiobook);
-                    renderDetectBar();
+                    renderCategoryBar();
                     syncUrlParams();
                     saveHistory(query, detected.cat);
-                    await fetchCategorySources(query, CATEGORIES[detected.cat], 1, false, signal);
+                    await fetchCategorySources(cleanedQuery, CATEGORIES[detected.cat], 1, false, signal, searchId);
                     return;
                 }
 
                 try {
-                    const iaRes = await fetchArchive(query, "", 1, signal, false);
-                    if (signal.aborted) return;
+                    const iaRes = await fetchArchiveSmart(cleanedQuery, "", 1, signal, false);
+                    if (signal.aborted || searchId !== activeSearchId) return;
 
-                    const inferred = detectFromArchiveDocs(iaRes.items);
-                    state.activeCat = inferred.cat;
-                    state.reason = inferred.reason;
-                    renderDetectBar();
+                    const inferredCat = detectFromArchiveDocs(iaRes.items);
+                    state.activeCat = inferredCat;
+                    renderCategoryBar();
                     syncUrlParams();
-                    saveHistory(query, inferred.cat);
+                    saveHistory(query, inferredCat);
 
-                    if (inferred.cat === "ebook") {
-                        const books = await fetchGutendex(query, signal);
-                        if (signal.aborted) return;
+                    if (inferredCat === "ebook") {
+                        const books = await fetchGutendex(cleanedQuery, signal);
+                        if (signal.aborted || searchId !== activeSearchId) return;
                         renderCards([...books, ...iaRes.items], false, iaRes.hasMore);
-                    } else if (inferred.cat === "software") {
-                        const repos = await fetchGitHub(query, signal);
-                        if (signal.aborted) return;
+                    } else if (inferredCat === "software") {
+                        const repos = await fetchGitHub(cleanedQuery, signal);
+                        if (signal.aborted || searchId !== activeSearchId) return;
                         renderCards([...repos, ...iaRes.items], false, iaRes.hasMore);
-                    } else if (inferred.cat === "picture") {
-                        const imgs = await fetchCommons(query, signal);
-                        if (signal.aborted) return;
+                    } else if (inferredCat === "picture") {
+                        const imgs = await fetchCommons(cleanedQuery, signal);
+                        if (signal.aborted || searchId !== activeSearchId) return;
                         renderCards([...imgs, ...iaRes.items], false, iaRes.hasMore);
                     } else {
                         renderCards(iaRes.items, false, iaRes.hasMore);
                     }
                 } catch (err) {
-                    if (err.name === "AbortError") return;
+                    if (err.name === "AbortError" || searchId !== activeSearchId) return;
                     el.liveBadge.textContent = "Offline";
                     el.liveList.innerHTML = `<div class="empty-state">Live lookup timed out. Check your connection and try again.</div>`;
                 } finally {
-                    if (!signal.aborted) {
+                    if (!signal.aborted && searchId === activeSearchId) {
                         el.searchIcon.classList.remove("hidden");
                         el.searchSpinner.classList.add("hidden");
                     }
@@ -2039,11 +2066,8 @@
                 el.clearBtn.classList.toggle("hidden", el.searchInput.value.trim().length === 0);
             });
 
-            el.clearBtn.addEventListener("click", () => {
-                el.searchInput.value = "";
-                el.clearBtn.classList.add("hidden");
-                el.searchInput.focus();
-            });
+            el.clearBtn.addEventListener("click", resetToHome);
+            el.logoBtn.addEventListener("click", resetToHome);
 
             el.form.addEventListener("submit", (e) => {
                 e.preventDefault();
@@ -2054,15 +2078,15 @@
                 state.sort = el.sortSelect.value;
                 state.page = 1;
                 syncUrlParams();
-                if (state.query) {
-                    fetchCategorySources(state.query, CATEGORIES[state.activeCat] || CATEGORIES.all, 1, false);
+                if (state.searchQuery) {
+                    fetchCategorySources(state.searchQuery, CATEGORIES[state.activeCat] || CATEGORIES.all, 1, false);
                 }
             });
 
             el.loadMoreBtn.addEventListener("click", () => {
-                if (!state.query) return;
+                if (!state.searchQuery) return;
                 state.page += 1;
-                fetchCategorySources(state.query, CATEGORIES[state.activeCat] || CATEGORIES.all, state.page, true);
+                fetchCategorySources(state.searchQuery, CATEGORIES[state.activeCat] || CATEGORIES.all, state.page, true);
             });
 
             el.clearHistoryBtn.addEventListener("click", () => {
@@ -2085,7 +2109,7 @@
             const pCat = params.get("cat");
             const pQ = params.get("q");
 
-            if (pSort && ["popular", "newest", "relevance"].includes(pSort)) {
+            if (pSort && ["relevance", "popular", "newest"].includes(pSort)) {
                 state.sort = pSort;
                 el.sortSelect.value = pSort;
             }
