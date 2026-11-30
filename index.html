@@ -31,6 +31,7 @@
             --bg-hover: #f1f3f4;
             --border: #dfe1e5;
             --shadow-focus: 0 1px 6px rgba(32, 33, 36, 0.28);
+            --shadow-menu: 0 8px 24px rgba(32, 33, 36, 0.14);
         }
 
         *, *::before, *::after {
@@ -250,7 +251,7 @@
 
         .panel {
             border: 1px solid #eceef0;
-            border-radius: 14px;
+            border-radius: 16px;
             background: var(--bg);
             padding: 14px 16px;
         }
@@ -259,55 +260,137 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 10px;
+            gap: 12px;
+            margin-bottom: 12px;
             flex-wrap: wrap;
         }
 
-        .panel-title {
+        .results-count {
             font-size: 13.5px;
-            font-weight: 600;
-            color: var(--text-main);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .badge {
-            font-size: 11px;
             font-weight: 500;
-            padding: 2px 8px;
-            border-radius: 999px;
-            background: var(--green-soft);
-            color: var(--green-dark);
-        }
-
-        .panel-controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .panel-sub {
-            font-size: 12px;
             color: var(--text-muted);
         }
 
-        .sort-select {
-            font: inherit;
-            font-size: 12px;
+        .results-count strong {
             color: var(--text-main);
-            background: var(--bg-subtle);
+            font-weight: 600;
+        }
+
+        /* Custom rounded sort dropdown */
+        .sort-dropdown {
+            position: relative;
+        }
+
+        .sort-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 34px;
+            padding: 0 12px 0 14px;
             border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 4px 8px;
+            border-radius: 999px;
+            background: var(--bg);
+            color: var(--text-main);
+            font: inherit;
+            font-size: 13px;
+            font-weight: 500;
             cursor: pointer;
+            transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+        }
+
+        .sort-btn:hover {
+            background: var(--bg-subtle);
+            border-color: #c6cacf;
+        }
+
+        .sort-btn[aria-expanded="true"] {
+            background: var(--blue-soft);
+            border-color: #c2d7fa;
+            color: var(--blue-dark);
+        }
+
+        .sort-btn:focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 2px;
+        }
+
+        .sort-caret {
+            width: 14px;
+            height: 14px;
+            color: var(--text-muted);
+            transition: transform 160ms ease, color 140ms ease;
+        }
+
+        .sort-btn[aria-expanded="true"] .sort-caret {
+            transform: rotate(180deg);
+            color: var(--blue-dark);
+        }
+
+        .sort-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 168px;
+            background: var(--bg);
+            border: 1px solid #eceef0;
+            border-radius: 16px;
+            box-shadow: var(--shadow-menu);
+            padding: 6px;
+            margin: 0;
+            list-style: none;
+            z-index: 30;
+            opacity: 0;
+            transform: translateY(-4px) scale(0.98);
+            pointer-events: none;
+            transition: opacity 150ms ease, transform 150ms ease;
+        }
+
+        .sort-menu.open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .sort-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-main);
+            font: inherit;
+            font-size: 13px;
+            font-weight: 400;
+            text-align: left;
+            cursor: pointer;
+            transition: background 120ms ease, color 120ms ease;
+        }
+
+        .sort-option:hover,
+        .sort-option:focus-visible {
+            background: var(--bg-subtle);
             outline: none;
         }
 
-        .sort-select:focus {
-            border-color: var(--blue);
+        .sort-option[aria-selected="true"] {
+            background: var(--blue-soft);
+            color: var(--blue-dark);
+            font-weight: 500;
+        }
+
+        .sort-check {
+            width: 14px;
+            height: 14px;
+            opacity: 0;
+            flex-shrink: 0;
+        }
+
+        .sort-option[aria-selected="true"] .sort-check {
+            opacity: 1;
         }
 
         .source-filters {
@@ -349,7 +432,7 @@
 
         .result-card {
             border: 1px solid #e8eaed;
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 13px 15px;
             background: var(--bg);
             transition: border-color 140ms ease;
@@ -377,7 +460,7 @@
         .result-thumb {
             width: 48px;
             height: 60px;
-            border-radius: 7px;
+            border-radius: 8px;
             object-fit: cover;
             background: var(--bg-subtle);
             border: 1px solid #eceef0;
@@ -419,8 +502,8 @@
         .source-tag {
             font-size: 11px;
             font-weight: 600;
-            padding: 2px 7px;
-            border-radius: 6px;
+            padding: 2px 8px;
+            border-radius: 999px;
             background: var(--bg-hover);
             color: var(--text-main);
         }
@@ -446,7 +529,7 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 7px 12px;
+            padding: 7px 13px;
             border: 1px solid #c2d7fa;
             border-radius: 999px;
             background: var(--blue-soft);
@@ -495,7 +578,7 @@
             color: var(--text-muted);
             font: inherit;
             font-size: 11.5px;
-            padding: 3px 9px;
+            padding: 3px 10px;
             border-radius: 999px;
             cursor: pointer;
         }
@@ -516,9 +599,9 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            padding: 7px 10px;
+            padding: 8px 11px;
             background: var(--bg-subtle);
-            border-radius: 8px;
+            border-radius: 10px;
         }
 
         .file-row {
@@ -558,7 +641,7 @@
             font: inherit;
             font-size: 11.5px;
             font-weight: 500;
-            padding: 3px 9px;
+            padding: 3px 10px;
             border-radius: 999px;
             cursor: pointer;
             transition: background 120ms ease, color 120ms ease;
@@ -572,7 +655,7 @@
         .dl-link {
             display: inline-flex;
             align-items: center;
-            padding: 4px 11px;
+            padding: 4px 12px;
             border-radius: 999px;
             background: var(--green-soft);
             color: var(--green-dark);
@@ -595,7 +678,7 @@
         .preview-box video {
             width: 100%;
             max-height: 280px;
-            border-radius: 8px;
+            border-radius: 10px;
             display: block;
             background: #000000;
         }
@@ -608,7 +691,7 @@
         .preview-box img {
             max-width: 100%;
             max-height: 260px;
-            border-radius: 8px;
+            border-radius: 10px;
             display: block;
         }
 
@@ -657,7 +740,7 @@
             font-weight: 500;
             cursor: pointer;
             padding: 4px 8px;
-            border-radius: 6px;
+            border-radius: 8px;
         }
 
         .text-btn:hover {
@@ -688,7 +771,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 5px 11px;
+            padding: 5px 12px;
             border: 1px solid #eceef0;
             border-radius: 999px;
             background: var(--bg-subtle);
@@ -724,8 +807,8 @@
             color: var(--text-muted);
             text-decoration: none;
             font-size: 13px;
-            padding: 4px 6px;
-            border-radius: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
         }
 
         .footer-link:hover {
@@ -785,19 +868,51 @@
             <section class="results-area hidden" id="resultsArea" aria-live="polite">
                 <div class="panel">
                     <div class="panel-header">
-                        <div class="panel-title">
-                            <span>Direct Downloadable Results</span>
-                            <span class="badge" id="liveBadge">Live</span>
-                        </div>
-                        <div class="panel-controls">
-                            <span class="panel-sub" id="liveSubtitle"></span>
-                            <select class="sort-select" id="sortSelect" aria-label="Sort results">
-                                <option value="relevance">Relevance</option>
-                                <option value="popular">Most popular</option>
-                                <option value="newest">Newest</option>
-                            </select>
+                        <span class="results-count" id="resultsCount">Searching...</span>
+
+                        <div class="sort-dropdown" id="sortDropdown">
+                            <button
+                                type="button"
+                                class="sort-btn"
+                                id="sortBtn"
+                                aria-haspopup="listbox"
+                                aria-expanded="false"
+                                aria-controls="sortMenu"
+                            >
+                                <span id="sortBtnLabel">Relevance</span>
+                                <svg class="sort-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                            <ul class="sort-menu" id="sortMenu" role="listbox" aria-label="Sort results">
+                                <li role="none">
+                                    <button type="button" class="sort-option" role="option" data-sort="relevance" aria-selected="true">
+                                        <span>Relevance</span>
+                                        <svg class="sort-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </button>
+                                </li>
+                                <li role="none">
+                                    <button type="button" class="sort-option" role="option" data-sort="popular" aria-selected="false">
+                                        <span>Most popular</span>
+                                        <svg class="sort-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </button>
+                                </li>
+                                <li role="none">
+                                    <button type="button" class="sort-option" role="option" data-sort="newest" aria-selected="false">
+                                        <span>Newest</span>
+                                        <svg class="sort-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                    </button>
+                                </li>
+                            </ul>
                         </div>
                     </div>
+
                     <div class="source-filters hidden" id="sourceFilters" role="group" aria-label="Filter by source"></div>
                     <div class="live-list" id="liveList"></div>
                     <div class="load-more-wrap hidden" id="loadMoreWrap">
@@ -834,6 +949,12 @@
             const WIKI_TIMEOUT_MS = 2400;
             const OEMBED_TIMEOUT_MS = 2800;
             const SOURCE_TIMEOUT_MS = 4500;
+
+            const SORT_LABELS = {
+                relevance: "Relevance",
+                popular: "Most popular",
+                newest: "Newest"
+            };
 
             const CATEGORIES = {
                 all: { id: "all", name: "All", iaType: "", zenodoType: "", exts: [] },
@@ -903,9 +1024,11 @@
                 noticeBanner: document.getElementById("noticeBanner"),
                 catBar: document.getElementById("catBar"),
                 resultsArea: document.getElementById("resultsArea"),
-                liveBadge: document.getElementById("liveBadge"),
-                liveSubtitle: document.getElementById("liveSubtitle"),
-                sortSelect: document.getElementById("sortSelect"),
+                resultsCount: document.getElementById("resultsCount"),
+                sortDropdown: document.getElementById("sortDropdown"),
+                sortBtn: document.getElementById("sortBtn"),
+                sortBtnLabel: document.getElementById("sortBtnLabel"),
+                sortMenu: document.getElementById("sortMenu"),
                 sourceFilters: document.getElementById("sourceFilters"),
                 liveList: document.getElementById("liveList"),
                 loadMoreWrap: document.getElementById("loadMoreWrap"),
@@ -926,6 +1049,33 @@
 
             function normalizePlain(str) {
                 return (str || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+            }
+
+            function setResultsCountText(countOrText) {
+                if (typeof countOrText === "number") {
+                    const label = countOrText === 1 ? "result found" : "results found";
+                    el.resultsCount.innerHTML = `<strong>${countOrText}</strong> ${label}`;
+                } else {
+                    el.resultsCount.textContent = countOrText;
+                }
+            }
+
+            function updateSortUI(sortKey) {
+                state.sort = sortKey;
+                el.sortBtnLabel.textContent = SORT_LABELS[sortKey] || "Relevance";
+                el.sortMenu.querySelectorAll(".sort-option").forEach((opt) => {
+                    opt.setAttribute("aria-selected", String(opt.dataset.sort === sortKey));
+                });
+            }
+
+            function openSortMenu() {
+                el.sortMenu.classList.add("open");
+                el.sortBtn.setAttribute("aria-expanded", "true");
+            }
+
+            function closeSortMenu() {
+                el.sortMenu.classList.remove("open");
+                el.sortBtn.setAttribute("aria-expanded", "false");
             }
 
             function fetchWithTimeout(url, ms, parentSignal, options = {}) {
@@ -963,6 +1113,7 @@
                     activeController = null;
                 }
                 activeSearchId += 1;
+                closeSortMenu();
 
                 state.rawQuery = "";
                 state.searchQuery = "";
@@ -1033,7 +1184,6 @@
                 el.noticeBanner.innerHTML = "";
             }
 
-            // Smart client-side relevance scoring so exact titles always rank first
             function scoreItem(item, query, catId) {
                 const normQ = normalizePlain(query);
                 const compactQ = normQ.replace(/\s+/g, "");
@@ -1064,7 +1214,6 @@
                     score += 620;
                     tier = 3;
                 } else {
-                    // Check ordered tokens and gap distance
                     let searchFrom = 0;
                     let inOrder = true;
                     let totalGap = 0;
@@ -1097,7 +1246,6 @@
                         }
                         if (firstPos === 0) score += 40;
                     } else {
-                        // Tokens scattered or reversed
                         const matched = tokens.filter((t) => titleWords.includes(t)).length;
                         if (matched === tokens.length) {
                             score += 25;
@@ -1109,10 +1257,8 @@
                     }
                 }
 
-                // Prefer shorter, cleaner titles when relevance ties
                 score -= Math.min(35, Math.max(0, titleWords.length - tokens.length) * 2.5);
 
-                // Quality & spam signals
                 const lowerTitle = (item.title || "").toLowerCase();
                 if (/\b(watch and download|free download|blogspot\.com|porn|xxx)\b/.test(lowerTitle)) {
                     score -= 140;
@@ -1133,7 +1279,6 @@
                     if (item.source === "github" || item.source === "gitlab") score += 35;
                 }
 
-                // Mild popularity tiebreaker
                 const pop = Number(item.popScore) || 0;
                 if (pop > 0) {
                     score += Math.min(45, Math.log10(pop + 1) * 9);
@@ -1151,7 +1296,6 @@
                 const wordCount = normalizePlain(query).split(" ").filter(Boolean).length;
                 const strongCount = scored.filter((i) => i._tier >= 3).length;
 
-                // For multi-word queries, drop scattered/unrelated matches when strong phrase matches exist
                 let filtered = scored;
                 if (wordCount >= 2 && strongCount >= 3) {
                     filtered = scored.filter((i) => i._tier >= 2);
@@ -1411,7 +1555,6 @@
 
                 if (page === 1) {
                     state.iaFallbackMode = false;
-                    // For multi-word queries, try exact contiguous title phrase first so scattered matches cannot crowd it out
                     if (tokens.length >= 2) {
                         const [phraseRes, titleRes] = await Promise.all([
                             fetchArchive(query, iaType, 1, signal, { mode: "phrase", librivoxOnly, rows: 20 }),
@@ -1672,18 +1815,6 @@
                 }
             }
 
-            async function copyText(text, btn) {
-                try {
-                    await navigator.clipboard.writeText(text);
-                    const prev = btn.textContent;
-                    btn.textContent = "Copied";
-                    setTimeout(() => { btn.textContent = prev; }, 1300);
-                } catch (_) {
-                    btn.textContent = "Failed";
-                    setTimeout(() => { btn.textContent = "Copy URL"; }, 1300);
-                }
-            }
-
             function getPreviewType(ext) {
                 if (AUDIO_PREVIEW_EXTS.has(ext)) return "audio";
                 if (VIDEO_PREVIEW_EXTS.has(ext)) return "video";
@@ -1782,13 +1913,6 @@
                             });
                             right.appendChild(prevBtn);
                         }
-
-                        const copyBtn = document.createElement("button");
-                        copyBtn.type = "button";
-                        copyBtn.className = "mini-btn";
-                        copyBtn.textContent = "Copy URL";
-                        copyBtn.addEventListener("click", () => copyText(file.url, copyBtn));
-                        right.appendChild(copyBtn);
 
                         const dl = document.createElement("a");
                         dl.className = "dl-link";
@@ -2134,16 +2258,15 @@
                     : state.items.filter((i) => i.source === state.activeSource);
 
                 el.liveList.innerHTML = "";
+                setResultsCountText(visible.length);
 
                 if (!visible.length) {
-                    el.liveBadge.textContent = "0 matches";
                     el.loadMoreWrap.classList.add("hidden");
                     el.liveList.innerHTML = `<div class="empty-state">No open direct files found for this query. Try a shorter title, check spelling, or switch categories above.</div>`;
                     return;
                 }
 
                 visible.forEach((item) => el.liveList.appendChild(createCard(item)));
-                el.liveBadge.textContent = `${visible.length} found`;
                 el.loadMoreWrap.classList.toggle("hidden", !state.hasMore || state.activeSource !== "all");
             }
 
@@ -2173,7 +2296,7 @@
                     state.activeSource = "all";
                     el.searchIcon.classList.add("hidden");
                     el.searchSpinner.classList.remove("hidden");
-                    el.liveBadge.textContent = "Searching...";
+                    setResultsCountText("Searching...");
                     el.sourceFilters.classList.add("hidden");
                     el.loadMoreWrap.classList.add("hidden");
                     el.liveList.innerHTML = `<div class="empty-state"><span class="spinner"></span> Searching across public repositories...</div>`;
@@ -2181,17 +2304,6 @@
                     el.loadMoreBtn.disabled = true;
                     el.loadMoreBtn.textContent = "Loading...";
                 }
-
-                const sourceNames = {
-                    ebook: "Internet Archive, Open Library, Gutenberg, Zenodo",
-                    papers: "OpenAlex, Zenodo, Internet Archive",
-                    software: "GitHub, GitLab, Zenodo, Internet Archive",
-                    picture: "Wikimedia Commons, Zenodo, Internet Archive",
-                    video: "Internet Archive, Wikimedia Commons, Zenodo",
-                    audio: state.isAudiobook ? "LibriVox, Internet Archive, Wikimedia Commons" : "Internet Archive, Wikimedia Commons",
-                    all: "Internet Archive, Zenodo, Open Library, GitHub"
-                };
-                el.liveSubtitle.textContent = sourceNames[cat.id] || "Public archives";
 
                 try {
                     let batch = [];
@@ -2262,7 +2374,7 @@
                 } catch (err) {
                     if (err.name === "AbortError" || searchId !== activeSearchId) return;
                     if (!append) {
-                        el.liveBadge.textContent = "Offline";
+                        setResultsCountText("Offline");
                         el.liveList.innerHTML = `<div class="empty-state">Live lookup timed out. Check your connection and try again.</div>`;
                     }
                 } finally {
@@ -2288,6 +2400,7 @@
                 const searchId = ++activeSearchId;
 
                 clearNotice();
+                closeSortMenu();
                 state.page = 1;
                 state.items = [];
                 state.activeSource = "all";
@@ -2300,7 +2413,7 @@
                 el.searchSpinner.classList.remove("hidden");
                 el.sourceFilters.classList.add("hidden");
                 el.loadMoreWrap.classList.add("hidden");
-                el.liveBadge.textContent = "Searching...";
+                setResultsCountText("Searching...");
                 el.liveList.innerHTML = `<div class="empty-state"><span class="spinner"></span> Searching across public repositories...</div>`;
 
                 const urlInfo = await resolvePastedUrl(query, signal);
@@ -2310,7 +2423,7 @@
                     if (!urlInfo.extractedQuery) {
                         el.searchIcon.classList.remove("hidden");
                         el.searchSpinner.classList.add("hidden");
-                        el.liveBadge.textContent = "Link detected";
+                        setResultsCountText("0 results found");
                         el.liveList.innerHTML = `<div class="empty-state">OpenFetch searches public archives by title rather than raw URLs. Enter the book, video, song, or software name instead.</div>`;
                         return;
                     }
@@ -2368,7 +2481,7 @@
                     await fetchCategorySources(cleanedQuery, CATEGORIES[inferredCat], 1, false, signal, searchId);
                 } catch (err) {
                     if (err.name === "AbortError" || searchId !== activeSearchId) return;
-                    el.liveBadge.textContent = "Offline";
+                    setResultsCountText("Offline");
                     el.liveList.innerHTML = `<div class="empty-state">Live lookup timed out. Check your connection and try again.</div>`;
                 } finally {
                     if (!signal.aborted && searchId === activeSearchId) {
@@ -2417,12 +2530,57 @@
                 runSearch(el.searchInput.value);
             });
 
-            el.sortSelect.addEventListener("change", () => {
-                state.sort = el.sortSelect.value;
+            // Custom sort dropdown events
+            el.sortBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (el.sortMenu.classList.contains("open")) {
+                    closeSortMenu();
+                } else {
+                    openSortMenu();
+                }
+            });
+
+            el.sortBtn.addEventListener("keydown", (e) => {
+                if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    openSortMenu();
+                    el.sortMenu.querySelector(".sort-option")?.focus();
+                }
+            });
+
+            el.sortMenu.addEventListener("click", (e) => {
+                const option = e.target.closest(".sort-option");
+                if (!option) return;
+                const chosen = option.dataset.sort;
+                closeSortMenu();
+                if (chosen === state.sort) return;
+
+                updateSortUI(chosen);
                 state.page = 1;
                 syncUrlParams();
                 if (state.searchQuery) {
                     fetchCategorySources(state.searchQuery, CATEGORIES[state.activeCat] || CATEGORIES.all, 1, false);
+                }
+            });
+
+            el.sortMenu.addEventListener("keydown", (e) => {
+                const options = [...el.sortMenu.querySelectorAll(".sort-option")];
+                const idx = options.indexOf(document.activeElement);
+                if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    options[(idx + 1) % options.length]?.focus();
+                } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    options[(idx - 1 + options.length) % options.length]?.focus();
+                } else if (e.key === "Escape") {
+                    closeSortMenu();
+                    el.sortBtn.focus();
+                }
+            });
+
+            document.addEventListener("click", (e) => {
+                if (!el.sortDropdown.contains(e.target)) {
+                    closeSortMenu();
                 }
             });
 
@@ -2438,7 +2596,9 @@
             });
 
             document.addEventListener("keydown", (e) => {
-                if (e.key === "/" && document.activeElement !== el.searchInput) {
+                if (e.key === "Escape") {
+                    closeSortMenu();
+                } else if (e.key === "/" && document.activeElement !== el.searchInput) {
                     e.preventDefault();
                     el.searchInput.focus();
                     el.searchInput.select();
@@ -2452,9 +2612,8 @@
             const pCat = params.get("cat");
             const pQ = params.get("q");
 
-            if (pSort && ["relevance", "popular", "newest"].includes(pSort)) {
-                state.sort = pSort;
-                el.sortSelect.value = pSort;
+            if (pSort && SORT_LABELS[pSort]) {
+                updateSortUI(pSort);
             }
             if (pQ) {
                 el.searchInput.value = pQ;
