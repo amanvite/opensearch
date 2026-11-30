@@ -10,7 +10,7 @@
     <meta property="og:description" content="Search books, research papers, movies, music, software, and images with direct downloads and zero tracking.">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="OpenFetch - Direct File &amp; Archive Search">
-    <meta name="twitter:description" content="Auto-detecting search tool for direct downloads from public archives. 100% client-side, zero tracking.">
+    <meta name="twitter:description" content="Auto-detecting search tool for direct downloads from public repositories. 100% client-side, zero tracking.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234285F4'/%3E%3Cpath d='M32 16v22m0 0l-9-9m9 9l9-9M18 46h28' fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <style>
         :root {
@@ -88,7 +88,7 @@
 
         .search-wrapper {
             width: 100%;
-            max-width: 760px;
+            max-width: 780px;
         }
 
         .search-bar {
@@ -260,7 +260,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             flex-wrap: wrap;
         }
 
@@ -308,6 +308,37 @@
 
         .sort-select:focus {
             border-color: var(--blue);
+        }
+
+        .source-filters {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .source-chip {
+            border: 1px solid #eceef0;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            font: inherit;
+            font-size: 11.5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 120ms ease;
+        }
+
+        .source-chip:hover {
+            border-color: var(--border);
+            color: var(--text-main);
+        }
+
+        .source-chip.active {
+            background: var(--text-main);
+            border-color: var(--text-main);
+            color: #ffffff;
         }
 
         .live-list {
@@ -394,30 +425,14 @@
             color: var(--text-main);
         }
 
-        .source-tag.github {
-            background: #24292f;
-            color: #ffffff;
-        }
-
-        .source-tag.gutenberg {
-            background: var(--blue-soft);
-            color: var(--blue-dark);
-        }
-
-        .source-tag.commons {
-            background: var(--green-soft);
-            color: var(--green-dark);
-        }
-
-        .source-tag.openalex {
-            background: #f3e8fd;
-            color: #7627bb;
-        }
-
-        .source-tag.librivox {
-            background: var(--amber-soft);
-            color: var(--amber-dark);
-        }
+        .source-tag.github { background: #24292f; color: #ffffff; }
+        .source-tag.gitlab { background: #fce8e6; color: #c5221f; }
+        .source-tag.gutenberg { background: var(--blue-soft); color: var(--blue-dark); }
+        .source-tag.openlibrary { background: #e4f7fb; color: #007b83; }
+        .source-tag.zenodo { background: #e8f0fe; color: #174ea6; }
+        .source-tag.commons { background: var(--green-soft); color: var(--green-dark); }
+        .source-tag.openalex { background: #f3e8fd; color: #7627bb; }
+        .source-tag.librivox { background: var(--amber-soft); color: var(--amber-dark); }
 
         .action-group {
             display: flex;
@@ -783,6 +798,7 @@
                             </select>
                         </div>
                     </div>
+                    <div class="source-filters hidden" id="sourceFilters" role="group" aria-label="Filter by source"></div>
                     <div class="live-list" id="liveList"></div>
                     <div class="load-more-wrap hidden" id="loadMoreWrap">
                         <button type="button" class="load-more-btn" id="loadMoreBtn">Load more results</button>
@@ -813,22 +829,35 @@
         (() => {
             const STORAGE_HISTORY = "openfetch_history_v1";
             const MAX_HISTORY = 6;
-            const PAGE_SIZE = 10;
+            const IA_FIRST_PAGE_ROWS = 30;
+            const IA_NEXT_PAGE_ROWS = 15;
             const WIKI_TIMEOUT_MS = 2400;
             const OEMBED_TIMEOUT_MS = 2800;
-            const EXTRA_API_TIMEOUT_MS = 3500;
+            const SOURCE_TIMEOUT_MS = 4500;
 
             const CATEGORIES = {
-                all: { id: "all", name: "All", iaType: "", exts: [] },
-                ebook: { id: "ebook", name: "Books", iaType: "texts", exts: ["pdf", "epub", "mobi", "cbz", "cbr", "djvu"] },
-                papers: { id: "papers", name: "Papers", iaType: "texts", exts: ["pdf"] },
-                video: { id: "video", name: "Video", iaType: "movies", exts: ["mp4", "mkv", "avi", "mov", "webm"] },
-                audio: { id: "audio", name: "Music", iaType: "audio", exts: ["mp3", "flac", "wav", "m4a", "ogg"] },
-                software: { id: "software", name: "Software", iaType: "software", exts: ["zip", "7z", "rar", "iso", "exe", "dmg", "apk"] },
-                picture: { id: "picture", name: "Images", iaType: "image", exts: ["jpg", "png", "webp", "svg", "gif"] }
+                all: { id: "all", name: "All", iaType: "", zenodoType: "", exts: [] },
+                ebook: { id: "ebook", name: "Books", iaType: "texts", zenodoType: "publication", exts: ["pdf", "epub", "mobi", "cbz", "cbr", "djvu"] },
+                papers: { id: "papers", name: "Papers", iaType: "texts", zenodoType: "publication", exts: ["pdf"] },
+                video: { id: "video", name: "Video", iaType: "movies", zenodoType: "video", exts: ["mp4", "mkv", "avi", "mov", "webm", "ogv"] },
+                audio: { id: "audio", name: "Music", iaType: "audio", zenodoType: "", exts: ["mp3", "flac", "wav", "m4a", "ogg"] },
+                software: { id: "software", name: "Software", iaType: "software", zenodoType: "software", exts: ["zip", "7z", "rar", "iso", "exe", "dmg", "apk"] },
+                picture: { id: "picture", name: "Images", iaType: "image", zenodoType: "image", exts: ["jpg", "png", "webp", "svg", "gif"] }
             };
 
             const CAT_ORDER = ["all", "ebook", "papers", "video", "audio", "software", "picture"];
+
+            const SOURCE_META = {
+                archive: { cls: "", label: "Internet Archive" },
+                librivox: { cls: "librivox", label: "LibriVox" },
+                openlibrary: { cls: "openlibrary", label: "Open Library" },
+                gutenberg: { cls: "gutenberg", label: "Project Gutenberg" },
+                zenodo: { cls: "zenodo", label: "Zenodo" },
+                openalex: { cls: "openalex", label: "OpenAlex" },
+                github: { cls: "github", label: "GitHub Releases" },
+                gitlab: { cls: "gitlab", label: "GitLab" },
+                commons: { cls: "commons", label: "Wikimedia Commons" }
+            };
 
             const IA_TO_CAT = {
                 texts: "ebook",
@@ -844,16 +873,18 @@
             const IMAGE_PREVIEW_EXTS = new Set(["jpg", "jpeg", "png", "webp", "gif", "svg"]);
 
             const INTENT_STRIP_REGEX = /\b(full\s+movie|movie|film|web\s+series|tv\s+series|book|ebook|pdf|epub|mobi|audiobook|mp3|flac|song|download|free|software|installer|paper|research\s+paper)\b/gi;
-            const SKIP_FILE_REGEX = /\.(xml|sqlite|torrent|json|log|sha1|md5|txt\.gz|html\.gz|mrc)$/i;
-            const SKIP_NAME_REGEX = /(__ia_thumb|_meta\.|_files\.|_scandata|_djvu|_abbyy|_hocr|_chocr|_daisy|_jp2\.zip|_marc|_lcpdf|_encrypted|itemimage)/i;
+            const SKIP_FILE_REGEX = /\.(xml|sqlite|torrent|json|log|sha1|md5|txt\.gz|html\.gz|mrc|vtt|srt\.gz)$/i;
+            const SKIP_NAME_REGEX = /(^|\/).*(\.thumbs\/|__ia_thumb|_meta\.|_files\.|_scandata|_djvu|_abbyy|_hocr|_chocr|_daisy|_jp2\.zip|_marc|_lcpdf|_encrypted|itemimage)/i;
 
             const state = {
                 rawQuery: "",
                 searchQuery: "",
                 activeCat: "all",
+                activeSource: "all",
                 sort: "relevance",
                 page: 1,
-                totalLoaded: 0,
+                items: [],
+                hasMore: false,
                 isAudiobook: false,
                 iaFallbackMode: false
             };
@@ -875,6 +906,7 @@
                 liveBadge: document.getElementById("liveBadge"),
                 liveSubtitle: document.getElementById("liveSubtitle"),
                 sortSelect: document.getElementById("sortSelect"),
+                sourceFilters: document.getElementById("sourceFilters"),
                 liveList: document.getElementById("liveList"),
                 loadMoreWrap: document.getElementById("loadMoreWrap"),
                 loadMoreBtn: document.getElementById("loadMoreBtn"),
@@ -935,8 +967,10 @@
                 state.rawQuery = "";
                 state.searchQuery = "";
                 state.activeCat = "all";
+                state.activeSource = "all";
                 state.page = 1;
-                state.totalLoaded = 0;
+                state.items = [];
+                state.hasMore = false;
                 state.isAudiobook = false;
                 state.iaFallbackMode = false;
 
@@ -947,6 +981,8 @@
                 el.mainContainer.classList.remove("has-results");
                 el.catBar.classList.add("hidden");
                 el.catBar.innerHTML = "";
+                el.sourceFilters.classList.add("hidden");
+                el.sourceFilters.innerHTML = "";
                 el.resultsArea.classList.add("hidden");
                 el.liveList.innerHTML = "";
                 el.loadMoreWrap.classList.add("hidden");
@@ -997,6 +1033,141 @@
                 el.noticeBanner.innerHTML = "";
             }
 
+            // Smart client-side relevance scoring so exact titles always rank first
+            function scoreItem(item, query, catId) {
+                const normQ = normalizePlain(query);
+                const compactQ = normQ.replace(/\s+/g, "");
+                const tokens = normQ.split(" ").filter(Boolean);
+
+                const normT = normalizePlain(item.title);
+                const compactT = normT.replace(/\s+/g, "");
+                const titleWords = normT.split(" ").filter(Boolean);
+
+                let score = 0;
+                let tier = 0;
+
+                if (!tokens.length) return { score: 0, tier: 0 };
+
+                if (normT === normQ || (compactQ.length >= 3 && compactT === compactQ)) {
+                    score += 1000;
+                    tier = 3;
+                } else if (
+                    normT.startsWith(normQ + " ") ||
+                    (compactQ.length >= 4 && compactT.startsWith(compactQ))
+                ) {
+                    score += 820;
+                    tier = 3;
+                } else if (
+                    (` ${normT} `).includes(` ${normQ} `) ||
+                    (compactQ.length >= 4 && compactT.includes(compactQ))
+                ) {
+                    score += 620;
+                    tier = 3;
+                } else {
+                    // Check ordered tokens and gap distance
+                    let searchFrom = 0;
+                    let inOrder = true;
+                    let totalGap = 0;
+                    let firstPos = -1;
+
+                    for (const tok of tokens) {
+                        const idx = titleWords.indexOf(tok, searchFrom);
+                        if (idx === -1) {
+                            inOrder = false;
+                            break;
+                        }
+                        if (firstPos === -1) firstPos = idx;
+                        else totalGap += idx - searchFrom;
+                        searchFrom = idx + 1;
+                    }
+
+                    if (inOrder) {
+                        if (totalGap === 0) {
+                            score += 560;
+                            tier = 3;
+                        } else if (totalGap <= 1) {
+                            score += 240;
+                            tier = 2;
+                        } else if (totalGap <= 3) {
+                            score += 130;
+                            tier = 1;
+                        } else {
+                            score += 45;
+                            tier = 1;
+                        }
+                        if (firstPos === 0) score += 40;
+                    } else {
+                        // Tokens scattered or reversed
+                        const matched = tokens.filter((t) => titleWords.includes(t)).length;
+                        if (matched === tokens.length) {
+                            score += 25;
+                            tier = 1;
+                        } else {
+                            score += matched * 8;
+                            tier = 0;
+                        }
+                    }
+                }
+
+                // Prefer shorter, cleaner titles when relevance ties
+                score -= Math.min(35, Math.max(0, titleWords.length - tokens.length) * 2.5);
+
+                // Quality & spam signals
+                const lowerTitle = (item.title || "").toLowerCase();
+                if (/\b(watch and download|free download|blogspot\.com|porn|xxx)\b/.test(lowerTitle)) {
+                    score -= 140;
+                }
+
+                if (catId === "video") {
+                    if (/\b(1080p|720p|2160p|4k|bluray|blu-ray|bdrip|web-dl|hdrip|full movie)\b/.test(lowerTitle)) {
+                        score += 75;
+                    }
+                    const askedForClip = /\b(song|trailer|teaser|clip|scene|promo|review|reaction)\b/.test(state.rawQuery.toLowerCase());
+                    if (!askedForClip && /\b(video song|trailer|teaser|promo|lyrical|review|reaction)\b/.test(lowerTitle)) {
+                        score -= 90;
+                    }
+                } else if (catId === "ebook") {
+                    if (/\b(pdf|epub|complete|edition|unabridged)\b/.test(lowerTitle)) score += 30;
+                    if (item.source === "gutenberg" || item.source === "openlibrary") score += 20;
+                } else if (catId === "software") {
+                    if (item.source === "github" || item.source === "gitlab") score += 35;
+                }
+
+                // Mild popularity tiebreaker
+                const pop = Number(item.popScore) || 0;
+                if (pop > 0) {
+                    score += Math.min(45, Math.log10(pop + 1) * 9);
+                }
+
+                return { score, tier };
+            }
+
+            function rankAndCleanItems(items, query, catId) {
+                const scored = items.map((item) => {
+                    const r = scoreItem(item, query, catId);
+                    return { ...item, _score: r.score, _tier: r.tier };
+                });
+
+                const wordCount = normalizePlain(query).split(" ").filter(Boolean).length;
+                const strongCount = scored.filter((i) => i._tier >= 3).length;
+
+                // For multi-word queries, drop scattered/unrelated matches when strong phrase matches exist
+                let filtered = scored;
+                if (wordCount >= 2 && strongCount >= 3) {
+                    filtered = scored.filter((i) => i._tier >= 2);
+                }
+
+                if (state.sort === "popular") {
+                    filtered.sort((a, b) => (b.popScore || 0) - (a.popScore || 0) || b._score - a._score);
+                } else if (state.sort === "newest") {
+                    filtered.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || b._score - a._score);
+                } else {
+                    filtered.sort((a, b) => b._score - a._score);
+                }
+
+                return filtered;
+            }
+
             async function resolvePastedUrl(rawInput, signal) {
                 if (!/^https?:\/\/\S+$/i.test(rawInput)) return null;
 
@@ -1044,10 +1215,7 @@
                     };
                 }
 
-                return {
-                    extractedQuery: "",
-                    sourceName: parsed.hostname.replace(/^www\./, "")
-                };
+                return { extractedQuery: "", sourceName: parsed.hostname.replace(/^www\./, "") };
             }
 
             function stripIntentWords(rawQuery) {
@@ -1153,6 +1321,7 @@
                     btn.addEventListener("click", () => {
                         if (state.activeCat === id) return;
                         state.activeCat = id;
+                        state.activeSource = "all";
                         state.page = 1;
                         state.iaFallbackMode = false;
                         renderCategoryBar();
@@ -1165,22 +1334,28 @@
                 el.catBar.classList.remove("hidden");
             }
 
-            function buildArchiveQuery(query, titleOnly) {
+            function buildArchiveQuery(query, mode) {
                 const cleaned = query.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, " ").trim();
                 const tokens = cleaned.split(/\s+/).filter(Boolean);
                 if (!tokens.length) return "";
 
                 const phrase = tokens.join(" ");
-                if (titleOnly) {
+                const compact = tokens.join("");
+
+                if (mode === "phrase" && tokens.length > 1) {
+                    return `(title:("${phrase}")^10 OR title:(${compact}*)^8)`;
+                }
+
+                if (mode === "title") {
                     if (tokens.length === 1) return `title:(${tokens[0]})`;
                     const allInTitle = tokens.map((t) => `title:(${t})`).join(" AND ");
-                    return `(title:("${phrase}")^5 OR (${allInTitle}))`;
+                    return `(title:("${phrase}")^12 OR title:(${compact}*)^9 OR (${allInTitle}))`;
                 }
 
                 if (tokens.length === 1) {
                     return `(title:(${tokens[0]})^4 OR subject:(${tokens[0]})^2 OR ${tokens[0]})`;
                 }
-                return `(title:("${phrase}")^6 OR "${phrase}"^3 OR (${tokens.join(" AND ")}))`;
+                return `(title:("${phrase}")^10 OR "${phrase}"^4 OR (${tokens.join(" AND ")}))`;
             }
 
             function getArchiveSortParam() {
@@ -1190,8 +1365,8 @@
             }
 
             async function fetchArchive(query, iaType, page, signal, options = {}) {
-                const { titleOnly = true, librivoxOnly = false } = options;
-                const expr = buildArchiveQuery(query, titleOnly);
+                const { mode = "title", librivoxOnly = false, rows = IA_FIRST_PAGE_ROWS } = options;
+                const expr = buildArchiveQuery(query, mode);
                 if (!expr) return { items: [], hasMore: false };
 
                 const qParts = [expr, "NOT access-restricted-item:true"];
@@ -1200,7 +1375,7 @@
 
                 const url = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(qParts.join(" AND "))}` +
                     `&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=year&fl[]=mediatype&fl[]=downloads&fl[]=collection` +
-                    `${getArchiveSortParam()}&rows=${PAGE_SIZE}&page=${page}&output=json`;
+                    `${getArchiveSortParam()}&rows=${rows}&page=${page}&output=json`;
 
                 const res = await fetch(url, { signal });
                 if (!res.ok) return { items: [], hasMore: false };
@@ -1211,36 +1386,121 @@
                 const items = docs.map((doc) => {
                     const cols = Array.isArray(doc.collection) ? doc.collection : [doc.collection];
                     const isLibriVox = cols.includes("librivoxaudio");
+                    const dlCount = Number(doc.downloads) || 0;
                     return {
                         source: isLibriVox ? "librivox" : "archive",
                         id: doc.identifier,
+                        iaId: doc.identifier,
                         mediatype: doc.mediatype || "",
                         title: Array.isArray(doc.title) ? doc.title[0] : (doc.title || doc.identifier),
                         creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || ""),
                         year: doc.year || "",
-                        stat: Number(doc.downloads) > 0 ? `${Number(doc.downloads).toLocaleString()} views` : "",
+                        popScore: dlCount,
+                        stat: dlCount > 0 ? `${dlCount.toLocaleString()} views` : "",
                         thumb: `https://archive.org/services/img/${encodeURIComponent(doc.identifier)}`,
                         pageUrl: `https://archive.org/details/${encodeURIComponent(doc.identifier)}`
                     };
                 });
 
-                return { items, hasMore: page * PAGE_SIZE < numFound };
+                return { items, hasMore: page * rows < numFound };
             }
 
             async function fetchArchiveSmart(query, iaType, page, signal, librivoxOnly = false) {
+                const tokens = normalizePlain(query).split(" ").filter(Boolean);
+                const rows = page === 1 ? IA_FIRST_PAGE_ROWS : IA_NEXT_PAGE_ROWS;
+
                 if (page === 1) {
                     state.iaFallbackMode = false;
-                    const strict = await fetchArchive(query, iaType, 1, signal, { titleOnly: true, librivoxOnly });
-                    if (strict.items.length > 0) return strict;
+                    // For multi-word queries, try exact contiguous title phrase first so scattered matches cannot crowd it out
+                    if (tokens.length >= 2) {
+                        const [phraseRes, titleRes] = await Promise.all([
+                            fetchArchive(query, iaType, 1, signal, { mode: "phrase", librivoxOnly, rows: 20 }),
+                            fetchArchive(query, iaType, 1, signal, { mode: "title", librivoxOnly, rows })
+                        ]);
+                        const combined = [...phraseRes.items, ...titleRes.items];
+                        if (combined.length > 0) {
+                            return { items: combined, hasMore: titleRes.hasMore || phraseRes.hasMore };
+                        }
+                    } else {
+                        const strict = await fetchArchive(query, iaType, 1, signal, { mode: "title", librivoxOnly, rows });
+                        if (strict.items.length > 0) return strict;
+                    }
 
                     state.iaFallbackMode = true;
-                    return fetchArchive(query, iaType, 1, signal, { titleOnly: false, librivoxOnly });
+                    return fetchArchive(query, iaType, 1, signal, { mode: "broad", librivoxOnly, rows });
                 }
 
                 return fetchArchive(query, iaType, page, signal, {
-                    titleOnly: !state.iaFallbackMode,
-                    librivoxOnly
+                    mode: state.iaFallbackMode ? "broad" : "title",
+                    librivoxOnly,
+                    rows
                 });
+            }
+
+            async function fetchOpenLibrary(query, signal) {
+                try {
+                    const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&fields=key,title,author_name,first_publish_year,cover_i,ia,ebook_access&limit=10`;
+                    const res = await fetchWithTimeout(url, SOURCE_TIMEOUT_MS, signal);
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    return (data.docs || [])
+                        .filter((doc) => doc.ebook_access === "public" && Array.isArray(doc.ia) && doc.ia.length > 0)
+                        .slice(0, 6)
+                        .map((doc) => ({
+                            source: "openlibrary",
+                            id: doc.ia[0],
+                            iaId: doc.ia[0],
+                            title: doc.title || "Untitled book",
+                            creator: (doc.author_name || []).slice(0, 2).join(", "),
+                            year: doc.first_publish_year || "",
+                            popScore: 500,
+                            stat: "Open edition",
+                            thumb: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg` : "",
+                            pageUrl: `https://openlibrary.org${doc.key}`
+                        }));
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            async function fetchZenodo(query, zenodoType, signal) {
+                try {
+                    const sortParam = state.sort === "newest" ? "mostrecent" : "bestmatch";
+                    const typeParam = zenodoType ? `&type=${encodeURIComponent(zenodoType)}` : "";
+                    const url = `https://zenodo.org/api/records?q=${encodeURIComponent(query)}&access_status=open${typeParam}&sort=${sortParam}&size=8`;
+                    const res = await fetchWithTimeout(url, SOURCE_TIMEOUT_MS, signal);
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    const hits = data?.hits?.hits || [];
+
+                    return hits
+                        .filter((h) => Array.isArray(h.files) && h.files.length > 0)
+                        .map((h) => {
+                            const md = h.metadata || {};
+                            const creators = (md.creators || []).slice(0, 2).map((c) => c.name).filter(Boolean).join(", ");
+                            const year = (md.publication_date || "").slice(0, 4);
+                            const files = h.files.map((f) => ({
+                                name: f.key,
+                                ext: (f.key.split(".").pop() || "").toLowerCase(),
+                                size: f.size,
+                                url: f.links?.self || `https://zenodo.org/api/records/${h.id}/files/${encodeURIComponent(f.key)}/content`
+                            }));
+
+                            return {
+                                source: "zenodo",
+                                id: String(h.id),
+                                title: md.title || `Zenodo Record #${h.id}`,
+                                creator: creators,
+                                year,
+                                popScore: Number(h.stats?.downloads) || 0,
+                                stat: h.stats?.downloads ? `${Number(h.stats.downloads).toLocaleString()} downloads` : `${files.length} file${files.length > 1 ? "s" : ""}`,
+                                pageUrl: h.links?.self_html || h.links?.html || `https://zenodo.org/records/${h.id}`,
+                                preloadedFiles: files
+                            };
+                        });
+                } catch (_) {
+                    return [];
+                }
             }
 
             async function fetchOpenAlex(query, page, signal) {
@@ -1250,8 +1510,8 @@
                         newest: "publication_year:desc",
                         relevance: "relevance_score:desc"
                     };
-                    const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&filter=is_oa:true&sort=${sortMap[state.sort] || "relevance_score:desc"}&per-page=${PAGE_SIZE}&page=${page}`;
-                    const res = await fetchWithTimeout(url, EXTRA_API_TIMEOUT_MS, signal);
+                    const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&filter=is_oa:true&sort=${sortMap[state.sort] || "relevance_score:desc"}&per-page=12&page=${page}`;
+                    const res = await fetchWithTimeout(url, SOURCE_TIMEOUT_MS, signal);
                     if (!res.ok) return { items: [], hasMore: false };
                     const data = await res.json();
                     const works = data.results || [];
@@ -1262,12 +1522,7 @@
                             const pageUrl = work.primary_location?.landing_page_url || work.doi || pdfUrl;
                             if (!pdfUrl) return null;
 
-                            const authors = (work.authorships || [])
-                                .slice(0, 3)
-                                .map((a) => a.author?.display_name)
-                                .filter(Boolean)
-                                .join(", ");
-
+                            const authors = (work.authorships || []).slice(0, 3).map((a) => a.author?.display_name).filter(Boolean).join(", ");
                             const isPdf = /\.pdf(\?|$)/i.test(pdfUrl) || Boolean(work.best_oa_location?.pdf_url);
                             return {
                                 source: "openalex",
@@ -1275,6 +1530,7 @@
                                 title: work.display_name || work.title || "Untitled paper",
                                 creator: authors,
                                 year: work.publication_year || "",
+                                popScore: Number(work.cited_by_count) || 0,
                                 stat: work.cited_by_count ? `${work.cited_by_count.toLocaleString()} citations` : "",
                                 pageUrl: pageUrl || pdfUrl,
                                 directLinks: [{ label: isPdf ? "Direct PDF" : "Open Access", url: pdfUrl }]
@@ -1282,8 +1538,7 @@
                         })
                         .filter(Boolean);
 
-                    const total = data.meta?.count || 0;
-                    return { items, hasMore: page * PAGE_SIZE < total };
+                    return { items, hasMore: page * 12 < (data.meta?.count || 0) };
                 } catch (_) {
                     return { items: [], hasMore: false };
                 }
@@ -1293,12 +1548,12 @@
                 try {
                     const res = await fetchWithTimeout(
                         `https://gutendex.com/books/?search=${encodeURIComponent(query)}`,
-                        EXTRA_API_TIMEOUT_MS,
+                        SOURCE_TIMEOUT_MS,
                         signal
                     );
                     if (!res.ok) return [];
                     const data = await res.json();
-                    return (data.results || []).slice(0, 4).map((book) => {
+                    return (data.results || []).slice(0, 5).map((book) => {
                         const fmts = book.formats || {};
                         const links = [];
                         const epub = fmts["application/epub+zip"];
@@ -1317,6 +1572,7 @@
                             title: book.title,
                             creator: authors,
                             year: "",
+                            popScore: Number(book.download_count) || 0,
                             stat: book.download_count ? `${book.download_count.toLocaleString()} downloads` : "",
                             thumb: fmts["image/jpeg"] || "",
                             pageUrl: `https://www.gutenberg.org/ebooks/${book.id}`,
@@ -1332,8 +1588,8 @@
                 try {
                     const sortParam = state.sort === "newest" ? "updated" : (state.sort === "popular" ? "stars" : "");
                     const res = await fetchWithTimeout(
-                        `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}${sortParam ? "&sort=" + sortParam : ""}&per_page=5`,
-                        EXTRA_API_TIMEOUT_MS,
+                        `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}${sortParam ? "&sort=" + sortParam : ""}&per_page=6`,
+                        SOURCE_TIMEOUT_MS,
                         signal,
                         { headers: { Accept: "application/vnd.github+json" } }
                     );
@@ -1344,7 +1600,8 @@
                         id: repo.full_name,
                         title: repo.full_name,
                         creator: repo.description || "",
-                        year: repo.language || "",
+                        year: (repo.updated_at || "").slice(0, 4),
+                        popScore: Number(repo.stargazers_count) || 0,
                         stat: repo.stargazers_count ? `${repo.stargazers_count.toLocaleString()} stars` : "",
                         pageUrl: repo.html_url
                     }));
@@ -1353,10 +1610,36 @@
                 }
             }
 
-            async function fetchCommons(query, signal) {
+            async function fetchGitLab(query, signal) {
                 try {
-                    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(query)}&gsrlimit=6&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=160&format=json&formatversion=2&origin=*`;
-                    const res = await fetchWithTimeout(url, EXTRA_API_TIMEOUT_MS, signal);
+                    const url = `https://gitlab.com/api/v4/projects?search=${encodeURIComponent(query)}&order_by=star_count&sort=desc&per_page=5&visibility=public`;
+                    const res = await fetchWithTimeout(url, SOURCE_TIMEOUT_MS, signal);
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    return (Array.isArray(data) ? data : []).map((repo) => ({
+                        source: "gitlab",
+                        id: String(repo.id),
+                        title: repo.path_with_namespace || repo.name,
+                        creator: repo.description || "",
+                        year: (repo.last_activity_at || "").slice(0, 4),
+                        popScore: Number(repo.star_count) || 0,
+                        stat: repo.star_count ? `${repo.star_count.toLocaleString()} stars` : "Public repo",
+                        pageUrl: repo.web_url
+                    }));
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            async function fetchCommons(query, mediaKind, signal) {
+                try {
+                    const filetypeClause = mediaKind === "video"
+                        ? " filetype:video"
+                        : mediaKind === "audio"
+                            ? " filetype:audio"
+                            : " filetype:bitmap|drawing";
+                    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(query + filetypeClause)}&gsrlimit=6&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=160&format=json&formatversion=2&origin=*`;
+                    const res = await fetchWithTimeout(url, SOURCE_TIMEOUT_MS, signal);
                     if (!res.ok) return [];
                     const data = await res.json();
                     const pages = (data?.query?.pages || []).sort((a, b) => (a.index || 99) - (b.index || 99));
@@ -1364,16 +1647,24 @@
                         .filter((p) => p.imageinfo?.[0]?.url)
                         .map((p) => {
                             const info = p.imageinfo[0];
+                            const cleanName = p.title.replace(/^File:/, "");
+                            const ext = (cleanName.split(".").pop() || "").toLowerCase();
+                            const label = mediaKind === "video"
+                                ? "Direct video"
+                                : mediaKind === "audio"
+                                    ? "Direct audio"
+                                    : "Direct image";
                             return {
                                 source: "commons",
                                 id: p.title,
-                                title: p.title.replace(/^File:/, ""),
+                                title: cleanName,
                                 creator: info.width && info.height ? `${info.width} x ${info.height} px` : (info.mime || ""),
                                 year: formatBytes(info.size),
+                                popScore: 200,
                                 stat: "",
-                                thumb: info.thumburl || info.url,
+                                thumb: info.thumburl || (IMAGE_PREVIEW_EXTS.has(ext) ? info.url : ""),
                                 pageUrl: info.descriptionurl || info.url,
-                                directLinks: [{ label: "Direct image", url: info.url }]
+                                directLinks: [{ label, url: info.url }]
                             };
                         });
                 } catch (_) {
@@ -1398,6 +1689,149 @@
                 if (VIDEO_PREVIEW_EXTS.has(ext)) return "video";
                 if (IMAGE_PREVIEW_EXTS.has(ext)) return "image";
                 return null;
+            }
+
+            function populateFileDrawer(drawerEl, files) {
+                drawerEl.innerHTML = "";
+                drawerEl.dataset.loaded = "1";
+                drawerEl.classList.remove("hidden");
+
+                if (!files.length) {
+                    drawerEl.innerHTML = `<div class="empty-state">No direct files listed. Open the item page instead.</div>`;
+                    return;
+                }
+
+                const extCounts = {};
+                files.forEach((f) => {
+                    if (f.ext && f.ext.length <= 5) extCounts[f.ext] = (extCounts[f.ext] || 0) + 1;
+                });
+                const uniqueExts = Object.entries(extCounts)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 7)
+                    .map(([ext]) => ext);
+
+                let activeExt = "all";
+                const filterBar = document.createElement("div");
+                filterBar.className = "drawer-filters";
+                const rowsBox = document.createElement("div");
+                rowsBox.className = "drawer-rows";
+
+                const renderRows = (limit) => {
+                    rowsBox.innerHTML = "";
+                    const filtered = activeExt === "all" ? files : files.filter((f) => f.ext === activeExt);
+
+                    filtered.slice(0, limit).forEach((file) => {
+                        const itemWrap = document.createElement("div");
+                        itemWrap.className = "file-item";
+
+                        const row = document.createElement("div");
+                        row.className = "file-row";
+
+                        const name = document.createElement("span");
+                        name.className = "file-name";
+                        name.textContent = file.name;
+                        name.title = file.name;
+
+                        const right = document.createElement("div");
+                        right.className = "file-right";
+
+                        const sizeText = formatBytes(file.size);
+                        if (sizeText) {
+                            const sz = document.createElement("span");
+                            sz.className = "file-size";
+                            sz.textContent = sizeText;
+                            right.appendChild(sz);
+                        }
+
+                        const previewType = getPreviewType(file.ext);
+                        if (previewType) {
+                            const prevBtn = document.createElement("button");
+                            prevBtn.type = "button";
+                            prevBtn.className = "mini-btn preview-toggle";
+                            prevBtn.textContent = "Preview";
+                            prevBtn.addEventListener("click", () => {
+                                const existing = itemWrap.querySelector(".preview-box");
+                                if (existing) {
+                                    existing.remove();
+                                    prevBtn.textContent = "Preview";
+                                    return;
+                                }
+                                const box = document.createElement("div");
+                                box.className = "preview-box";
+                                if (previewType === "audio") {
+                                    const audio = document.createElement("audio");
+                                    audio.controls = true;
+                                    audio.preload = "none";
+                                    audio.src = file.url;
+                                    box.appendChild(audio);
+                                } else if (previewType === "video") {
+                                    const video = document.createElement("video");
+                                    video.controls = true;
+                                    video.preload = "metadata";
+                                    video.src = file.url;
+                                    box.appendChild(video);
+                                } else {
+                                    const img = document.createElement("img");
+                                    img.src = file.url;
+                                    img.alt = file.name;
+                                    img.loading = "lazy";
+                                    box.appendChild(img);
+                                }
+                                itemWrap.appendChild(box);
+                                prevBtn.textContent = "Close";
+                            });
+                            right.appendChild(prevBtn);
+                        }
+
+                        const copyBtn = document.createElement("button");
+                        copyBtn.type = "button";
+                        copyBtn.className = "mini-btn";
+                        copyBtn.textContent = "Copy URL";
+                        copyBtn.addEventListener("click", () => copyText(file.url, copyBtn));
+                        right.appendChild(copyBtn);
+
+                        const dl = document.createElement("a");
+                        dl.className = "dl-link";
+                        dl.href = file.url;
+                        dl.target = "_blank";
+                        dl.rel = "noopener noreferrer";
+                        dl.textContent = "Download";
+                        right.appendChild(dl);
+
+                        row.appendChild(name);
+                        row.appendChild(right);
+                        itemWrap.appendChild(row);
+                        rowsBox.appendChild(itemWrap);
+                    });
+
+                    if (filtered.length > limit) {
+                        const more = document.createElement("button");
+                        more.type = "button";
+                        more.className = "text-btn";
+                        more.textContent = `Show all ${filtered.length} files`;
+                        more.addEventListener("click", () => renderRows(filtered.length));
+                        rowsBox.appendChild(more);
+                    }
+                };
+
+                if (uniqueExts.length > 1) {
+                    ["all", ...uniqueExts].forEach((ext) => {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = `filter-chip${ext === "all" ? " active" : ""}`;
+                        btn.textContent = ext === "all" ? `All (${files.length})` : `.${ext} (${extCounts[ext]})`;
+                        btn.addEventListener("click", () => {
+                            activeExt = ext;
+                            filterBar.querySelectorAll(".filter-chip").forEach((c) => c.classList.toggle("active", c === btn));
+                            renderRows(12);
+                        });
+                        filterBar.appendChild(btn);
+                    });
+                    drawerEl.appendChild(filterBar);
+                }
+
+                drawerEl.appendChild(rowsBox);
+                renderRows(12);
             }
 
             async function loadArchiveFiles(identifier, drawerEl, btnEl) {
@@ -1428,163 +1862,20 @@
                             const ext = (f.name.split(".").pop() || "").toLowerCase();
                             const normName = normalizePlain(f.name);
                             const nameHits = queryTokens.reduce((acc, tok) => acc + (normName.includes(tok) ? 1 : 0), 0);
-                            const extScore = preferredExts.includes(ext) ? 3 : (f.source === "original" ? 1 : 0);
+                            const extScore = preferredExts.includes(ext) ? 4 : (f.source === "original" ? 1 : 0);
                             const safePath = f.name.split("/").map(encodeURIComponent).join("/");
                             return {
                                 name: f.name,
                                 ext,
                                 size: f.size,
-                                score: nameHits * 2 + extScore,
+                                score: extScore * 2 + nameHits,
                                 numSize: Number(f.size) || 0,
                                 url: `https://archive.org/download/${encodeURIComponent(identifier)}/${safePath}`
                             };
                         })
                         .sort((a, b) => b.score - a.score || b.numSize - a.numSize);
 
-                    drawerEl.dataset.loaded = "1";
-                    drawerEl.classList.remove("hidden");
-
-                    if (!files.length) {
-                        drawerEl.innerHTML = `<div class="empty-state">No direct files listed. Open the item page instead.</div>`;
-                        btnEl.textContent = "Hide files";
-                        return;
-                    }
-
-                    const extCounts = {};
-                    files.forEach((f) => {
-                        if (f.ext && f.ext.length <= 5) {
-                            extCounts[f.ext] = (extCounts[f.ext] || 0) + 1;
-                        }
-                    });
-                    const uniqueExts = Object.entries(extCounts)
-                        .sort((a, b) => b[1] - a[1])
-                        .slice(0, 7)
-                        .map(([ext]) => ext);
-
-                    let activeExt = "all";
-                    drawerEl.innerHTML = "";
-
-                    const filterBar = document.createElement("div");
-                    filterBar.className = "drawer-filters";
-                    const rowsBox = document.createElement("div");
-                    rowsBox.className = "drawer-rows";
-
-                    const renderRows = (limit) => {
-                        rowsBox.innerHTML = "";
-                        const filtered = activeExt === "all" ? files : files.filter((f) => f.ext === activeExt);
-
-                        filtered.slice(0, limit).forEach((file) => {
-                            const itemWrap = document.createElement("div");
-                            itemWrap.className = "file-item";
-
-                            const row = document.createElement("div");
-                            row.className = "file-row";
-
-                            const name = document.createElement("span");
-                            name.className = "file-name";
-                            name.textContent = file.name;
-                            name.title = file.name;
-
-                            const right = document.createElement("div");
-                            right.className = "file-right";
-
-                            const sizeText = formatBytes(file.size);
-                            if (sizeText) {
-                                const sz = document.createElement("span");
-                                sz.className = "file-size";
-                                sz.textContent = sizeText;
-                                right.appendChild(sz);
-                            }
-
-                            const previewType = getPreviewType(file.ext);
-                            if (previewType) {
-                                const prevBtn = document.createElement("button");
-                                prevBtn.type = "button";
-                                prevBtn.className = "mini-btn preview-toggle";
-                                prevBtn.textContent = "Preview";
-                                prevBtn.addEventListener("click", () => {
-                                    const existing = itemWrap.querySelector(".preview-box");
-                                    if (existing) {
-                                        existing.remove();
-                                        prevBtn.textContent = "Preview";
-                                        return;
-                                    }
-                                    const box = document.createElement("div");
-                                    box.className = "preview-box";
-                                    if (previewType === "audio") {
-                                        const audio = document.createElement("audio");
-                                        audio.controls = true;
-                                        audio.preload = "none";
-                                        audio.src = file.url;
-                                        box.appendChild(audio);
-                                    } else if (previewType === "video") {
-                                        const video = document.createElement("video");
-                                        video.controls = true;
-                                        video.preload = "metadata";
-                                        video.src = file.url;
-                                        box.appendChild(video);
-                                    } else {
-                                        const img = document.createElement("img");
-                                        img.src = file.url;
-                                        img.alt = file.name;
-                                        img.loading = "lazy";
-                                        box.appendChild(img);
-                                    }
-                                    itemWrap.appendChild(box);
-                                    prevBtn.textContent = "Close";
-                                });
-                                right.appendChild(prevBtn);
-                            }
-
-                            const copyBtn = document.createElement("button");
-                            copyBtn.type = "button";
-                            copyBtn.className = "mini-btn";
-                            copyBtn.textContent = "Copy URL";
-                            copyBtn.addEventListener("click", () => copyText(file.url, copyBtn));
-                            right.appendChild(copyBtn);
-
-                            const dl = document.createElement("a");
-                            dl.className = "dl-link";
-                            dl.href = file.url;
-                            dl.target = "_blank";
-                            dl.rel = "noopener noreferrer";
-                            dl.textContent = "Download";
-                            right.appendChild(dl);
-
-                            row.appendChild(name);
-                            row.appendChild(right);
-                            itemWrap.appendChild(row);
-                            rowsBox.appendChild(itemWrap);
-                        });
-
-                        if (filtered.length > limit) {
-                            const more = document.createElement("button");
-                            more.type = "button";
-                            more.className = "text-btn";
-                            more.textContent = `Show all ${filtered.length} files`;
-                            more.addEventListener("click", () => renderRows(filtered.length));
-                            rowsBox.appendChild(more);
-                        }
-                    };
-
-                    if (uniqueExts.length > 1) {
-                        ["all", ...uniqueExts].forEach((ext) => {
-                            const btn = document.createElement("button");
-                            btn.type = "button";
-                            btn.className = `filter-chip${ext === "all" ? " active" : ""}`;
-                            btn.textContent = ext === "all" ? `All (${files.length})` : `.${ext} (${extCounts[ext]})`;
-                            btn.addEventListener("click", () => {
-                                activeExt = ext;
-                                filterBar.querySelectorAll(".filter-chip").forEach((c) => c.classList.toggle("active", c === btn));
-                                renderRows(12);
-                            });
-                            filterBar.appendChild(btn);
-                        });
-                        drawerEl.appendChild(filterBar);
-                    }
-
-                    drawerEl.appendChild(rowsBox);
-                    renderRows(12);
+                    populateFileDrawer(drawerEl, files);
                     btnEl.textContent = "Hide files";
                 } catch (_) {
                     drawerEl.classList.remove("hidden");
@@ -1597,8 +1888,8 @@
 
             async function loadGitHubRelease(repoFullName, drawerEl, btnEl) {
                 if (drawerEl.dataset.loaded === "1") {
-                    drawerEl.classList.toggle("hidden");
-                    btnEl.textContent = drawerEl.classList.contains("hidden") ? "Show release" : "Hide release";
+                    const nowHidden = drawerEl.classList.toggle("hidden");
+                    btnEl.textContent = nowHidden ? "Show release" : "Hide release";
                     return;
                 }
 
@@ -1609,11 +1900,9 @@
                     const res = await fetch(`https://api.github.com/repos/${repoFullName}/releases/latest`, {
                         headers: { Accept: "application/vnd.github+json" }
                     });
-                    drawerEl.innerHTML = "";
-                    drawerEl.dataset.loaded = "1";
-                    drawerEl.classList.remove("hidden");
-
                     if (!res.ok) {
+                        drawerEl.dataset.loaded = "1";
+                        drawerEl.classList.remove("hidden");
                         drawerEl.innerHTML = `<div class="empty-state">No compiled release assets found. Open the GitHub repository for source files.</div>`;
                         btnEl.textContent = "Hide release";
                         return;
@@ -1621,59 +1910,68 @@
 
                     const release = await res.json();
                     const assets = release.assets || [];
+                    const files = assets.length
+                        ? assets.slice(0, 20).map((a) => ({
+                            name: a.name,
+                            ext: (a.name.split(".").pop() || "").toLowerCase(),
+                            size: a.size,
+                            url: a.browser_download_url
+                        }))
+                        : [{ name: `${release.tag_name || "Latest"} source (.zip)`, ext: "zip", size: 0, url: release.zipball_url }];
 
-                    const list = assets.length
-                        ? assets.slice(0, 15).map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url }))
-                        : [{ name: `${release.tag_name || "Latest"} source (.zip)`, size: 0, url: release.zipball_url }];
-
-                    list.forEach((asset) => {
-                        const itemWrap = document.createElement("div");
-                        itemWrap.className = "file-item";
-
-                        const row = document.createElement("div");
-                        row.className = "file-row";
-
-                        const name = document.createElement("span");
-                        name.className = "file-name";
-                        name.textContent = asset.name;
-                        name.title = asset.name;
-
-                        const right = document.createElement("div");
-                        right.className = "file-right";
-
-                        const szText = formatBytes(asset.size);
-                        if (szText) {
-                            const sz = document.createElement("span");
-                            sz.className = "file-size";
-                            sz.textContent = szText;
-                            right.appendChild(sz);
-                        }
-
-                        const copyBtn = document.createElement("button");
-                        copyBtn.type = "button";
-                        copyBtn.className = "mini-btn";
-                        copyBtn.textContent = "Copy URL";
-                        copyBtn.addEventListener("click", () => copyText(asset.url, copyBtn));
-                        right.appendChild(copyBtn);
-
-                        const dl = document.createElement("a");
-                        dl.className = "dl-link";
-                        dl.href = asset.url;
-                        dl.target = "_blank";
-                        dl.rel = "noopener noreferrer";
-                        dl.textContent = "Download";
-                        right.appendChild(dl);
-
-                        row.appendChild(name);
-                        row.appendChild(right);
-                        itemWrap.appendChild(row);
-                        drawerEl.appendChild(itemWrap);
-                    });
-
+                    populateFileDrawer(drawerEl, files);
                     btnEl.textContent = "Hide release";
                 } catch (_) {
                     drawerEl.classList.remove("hidden");
                     drawerEl.innerHTML = `<div class="empty-state">GitHub rate limit reached. Open the repository directly to see releases.</div>`;
+                    btnEl.textContent = "Retry";
+                } finally {
+                    btnEl.disabled = false;
+                }
+            }
+
+            async function loadGitLabRelease(projectId, drawerEl, btnEl) {
+                if (drawerEl.dataset.loaded === "1") {
+                    const nowHidden = drawerEl.classList.toggle("hidden");
+                    btnEl.textContent = nowHidden ? "Show release" : "Hide release";
+                    return;
+                }
+
+                btnEl.disabled = true;
+                btnEl.textContent = "Loading...";
+
+                try {
+                    const res = await fetch(`https://gitlab.com/api/v4/projects/${encodeURIComponent(projectId)}/releases?per_page=1`);
+                    if (!res.ok) throw new Error("Failed");
+                    const releases = await res.json();
+                    const latest = Array.isArray(releases) ? releases[0] : null;
+
+                    if (!latest) {
+                        drawerEl.dataset.loaded = "1";
+                        drawerEl.classList.remove("hidden");
+                        drawerEl.innerHTML = `<div class="empty-state">No published releases found. Open the GitLab project directly.</div>`;
+                        btnEl.textContent = "Hide release";
+                        return;
+                    }
+
+                    const links = (latest.assets?.links || []).map((l) => ({
+                        name: l.name || "Release asset",
+                        ext: ((l.name || "").split(".").pop() || "").toLowerCase(),
+                        size: 0,
+                        url: l.direct_asset_url || l.url
+                    }));
+                    const sources = (latest.assets?.sources || []).map((s) => ({
+                        name: `${latest.tag_name || "source"}.${s.format}`,
+                        ext: s.format,
+                        size: 0,
+                        url: s.url
+                    }));
+
+                    populateFileDrawer(drawerEl, [...links, ...sources]);
+                    btnEl.textContent = "Hide release";
+                } catch (_) {
+                    drawerEl.classList.remove("hidden");
+                    drawerEl.innerHTML = `<div class="empty-state">Could not load GitLab releases. Open the project directly.</div>`;
                     btnEl.textContent = "Retry";
                 } finally {
                     btnEl.disabled = false;
@@ -1715,18 +2013,10 @@
                 const meta = document.createElement("div");
                 meta.className = "result-meta";
 
-                const tagMap = {
-                    github: ["github", "GitHub Releases"],
-                    gutenberg: ["gutenberg", "Project Gutenberg"],
-                    commons: ["commons", "Wikimedia Commons"],
-                    openalex: ["openalex", "OpenAlex Paper"],
-                    librivox: ["librivox", "LibriVox Audiobook"],
-                    archive: ["", "Internet Archive"]
-                };
-                const [cls, label] = tagMap[item.source] || ["", "Archive"];
+                const srcInfo = SOURCE_META[item.source] || { cls: "", label: "Archive" };
                 const tag = document.createElement("span");
-                tag.className = `source-tag${cls ? " " + cls : ""}`;
-                tag.textContent = label;
+                tag.className = `source-tag${srcInfo.cls ? " " + srcInfo.cls : ""}`;
+                tag.textContent = srcInfo.label;
                 meta.appendChild(tag);
 
                 if (item.creator) {
@@ -1769,12 +2059,22 @@
                     const btn = document.createElement("button");
                     btn.type = "button";
                     btn.className = "action-btn";
-                    btn.textContent = item.source === "github" ? "Show release" : "Show files";
+                    btn.textContent = (item.source === "github" || item.source === "gitlab") ? "Show release" : "Show files";
                     btn.addEventListener("click", () => {
-                        if (item.source === "github") {
+                        if (item.preloadedFiles) {
+                            if (drawer.dataset.loaded === "1") {
+                                const nowHidden = drawer.classList.toggle("hidden");
+                                btn.textContent = nowHidden ? "Show files" : "Hide files";
+                            } else {
+                                populateFileDrawer(drawer, item.preloadedFiles);
+                                btn.textContent = "Hide files";
+                            }
+                        } else if (item.source === "github") {
                             loadGitHubRelease(item.id, drawer, btn);
+                        } else if (item.source === "gitlab") {
+                            loadGitLabRelease(item.id, drawer, btn);
                         } else {
-                            loadArchiveFiles(item.id, drawer, btn);
+                            loadArchiveFiles(item.iaId || item.id, drawer, btn);
                         }
                     });
                     actions.appendChild(btn);
@@ -1787,23 +2087,74 @@
                 return card;
             }
 
-            function renderCards(items, append, hasMore) {
-                if (!append) {
-                    el.liveList.innerHTML = "";
-                    state.totalLoaded = 0;
+            function renderSourceFilters() {
+                const counts = {};
+                state.items.forEach((item) => {
+                    counts[item.source] = (counts[item.source] || 0) + 1;
+                });
+                const sources = Object.keys(counts);
+
+                if (sources.length <= 1) {
+                    el.sourceFilters.classList.add("hidden");
+                    el.sourceFilters.innerHTML = "";
+                    return;
                 }
 
-                if (!append && !items.length) {
+                el.sourceFilters.innerHTML = "";
+                const allBtn = document.createElement("button");
+                allBtn.type = "button";
+                allBtn.className = `source-chip${state.activeSource === "all" ? " active" : ""}`;
+                allBtn.textContent = `All sources (${state.items.length})`;
+                allBtn.addEventListener("click", () => {
+                    state.activeSource = "all";
+                    renderVisibleList();
+                });
+                el.sourceFilters.appendChild(allBtn);
+
+                sources.forEach((src) => {
+                    const info = SOURCE_META[src] || { label: src };
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = `source-chip${state.activeSource === src ? " active" : ""}`;
+                    btn.textContent = `${info.label} (${counts[src]})`;
+                    btn.addEventListener("click", () => {
+                        state.activeSource = src;
+                        renderVisibleList();
+                    });
+                    el.sourceFilters.appendChild(btn);
+                });
+
+                el.sourceFilters.classList.remove("hidden");
+            }
+
+            function renderVisibleList() {
+                renderSourceFilters();
+                const visible = state.activeSource === "all"
+                    ? state.items
+                    : state.items.filter((i) => i.source === state.activeSource);
+
+                el.liveList.innerHTML = "";
+
+                if (!visible.length) {
                     el.liveBadge.textContent = "0 matches";
                     el.loadMoreWrap.classList.add("hidden");
                     el.liveList.innerHTML = `<div class="empty-state">No open direct files found for this query. Try a shorter title, check spelling, or switch categories above.</div>`;
                     return;
                 }
 
-                items.forEach((item) => el.liveList.appendChild(createCard(item)));
-                state.totalLoaded += items.length;
-                el.liveBadge.textContent = `${state.totalLoaded} found`;
-                el.loadMoreWrap.classList.toggle("hidden", !hasMore);
+                visible.forEach((item) => el.liveList.appendChild(createCard(item)));
+                el.liveBadge.textContent = `${visible.length} found`;
+                el.loadMoreWrap.classList.toggle("hidden", !state.hasMore || state.activeSource !== "all");
+            }
+
+            function deduplicateItems(items) {
+                const seen = new Set();
+                return items.filter((item) => {
+                    const key = item.iaId ? `ia:${item.iaId}` : `${item.source}:${item.id}`;
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
             }
 
             async function fetchCategorySources(query, cat, page, append, signalOverride, searchIdOverride) {
@@ -1818,76 +2169,96 @@
                 }
 
                 if (!append) {
+                    state.items = [];
+                    state.activeSource = "all";
                     el.searchIcon.classList.add("hidden");
                     el.searchSpinner.classList.remove("hidden");
                     el.liveBadge.textContent = "Searching...";
+                    el.sourceFilters.classList.add("hidden");
                     el.loadMoreWrap.classList.add("hidden");
-                    el.liveList.innerHTML = `<div class="empty-state"><span class="spinner"></span> Finding direct downloadable files...</div>`;
+                    el.liveList.innerHTML = `<div class="empty-state"><span class="spinner"></span> Searching across public repositories...</div>`;
                 } else {
                     el.loadMoreBtn.disabled = true;
                     el.loadMoreBtn.textContent = "Loading...";
                 }
 
                 const sourceNames = {
-                    ebook: "Project Gutenberg + Internet Archive",
-                    papers: "OpenAlex + Internet Archive",
-                    software: "GitHub Releases + Internet Archive",
-                    picture: "Wikimedia Commons + Internet Archive",
-                    video: "Internet Archive Video",
-                    audio: state.isAudiobook ? "LibriVox + Internet Archive Audio" : "Internet Archive Audio",
-                    all: "Internet Archive"
+                    ebook: "Internet Archive, Open Library, Gutenberg, Zenodo",
+                    papers: "OpenAlex, Zenodo, Internet Archive",
+                    software: "GitHub, GitLab, Zenodo, Internet Archive",
+                    picture: "Wikimedia Commons, Zenodo, Internet Archive",
+                    video: "Internet Archive, Wikimedia Commons, Zenodo",
+                    audio: state.isAudiobook ? "LibriVox, Internet Archive, Wikimedia Commons" : "Internet Archive, Wikimedia Commons",
+                    all: "Internet Archive, Zenodo, Open Library, GitHub"
                 };
                 el.liveSubtitle.textContent = sourceNames[cat.id] || "Public archives";
 
                 try {
-                    let merged = [];
+                    let batch = [];
                     let hasMore = false;
 
                     if (cat.id === "papers") {
-                        const [oa, ia] = await Promise.all([
+                        const [oa, zen, ia] = await Promise.all([
                             fetchOpenAlex(query, page, signal),
+                            page === 1 ? fetchZenodo(query, "publication", signal) : Promise.resolve([]),
                             page === 1 ? fetchArchiveSmart(query, "texts", 1, signal, false) : Promise.resolve({ items: [], hasMore: false })
                         ]);
                         if (signal.aborted || searchId !== activeSearchId) return;
-                        merged = [...oa.items, ...ia.items];
+                        batch = [...oa.items, ...zen, ...ia.items];
                         hasMore = oa.hasMore;
                     } else if (page === 1) {
                         const iaJob = fetchArchiveSmart(query, cat.iaType, 1, signal, false);
                         const extraJobs = [];
 
-                        if (cat.id === "ebook") extraJobs.push(fetchGutendex(query, signal));
-                        if (cat.id === "software") extraJobs.push(fetchGitHub(query, signal));
-                        if (cat.id === "picture") extraJobs.push(fetchCommons(query, signal));
-                        if (cat.id === "audio" && state.isAudiobook) {
-                            extraJobs.push(fetchArchiveSmart(query, "audio", 1, signal, true).then((r) => r.items));
+                        if (cat.id === "ebook") {
+                            extraJobs.push(fetchOpenLibrary(query, signal));
+                            extraJobs.push(fetchGutendex(query, signal));
+                            extraJobs.push(fetchZenodo(query, "publication", signal));
+                        } else if (cat.id === "video") {
+                            extraJobs.push(fetchCommons(query, "video", signal));
+                            extraJobs.push(fetchZenodo(query, "video", signal));
+                        } else if (cat.id === "audio") {
+                            extraJobs.push(fetchCommons(query, "audio", signal));
+                            if (state.isAudiobook) {
+                                extraJobs.push(fetchArchiveSmart(query, "audio", 1, signal, true).then((r) => r.items));
+                            }
+                        } else if (cat.id === "software") {
+                            extraJobs.push(fetchGitHub(query, signal));
+                            extraJobs.push(fetchGitLab(query, signal));
+                            extraJobs.push(fetchZenodo(query, "software", signal));
+                        } else if (cat.id === "picture") {
+                            extraJobs.push(fetchCommons(query, "image", signal));
+                            extraJobs.push(fetchZenodo(query, "image", signal));
+                        } else if (cat.id === "all") {
+                            extraJobs.push(fetchZenodo(query, "", signal));
+                            extraJobs.push(fetchOpenLibrary(query, signal));
+                            extraJobs.push(fetchGitHub(query, signal));
                         }
 
                         const [iaRes, ...extras] = await Promise.all([iaJob, ...extraJobs]);
                         if (signal.aborted || searchId !== activeSearchId) return;
 
-                        const seen = new Set();
-                        merged = [...extras.flat(), ...iaRes.items].filter((item) => {
-                            const key = `${item.source}:${item.id}`;
-                            if (seen.has(key)) return false;
-                            seen.add(key);
-                            return true;
-                        });
+                        batch = [...iaRes.items, ...extras.flat()];
                         hasMore = iaRes.hasMore;
 
-                        if (!merged.length && cat.iaType) {
+                        if (!batch.length && cat.iaType) {
                             const broad = await fetchArchiveSmart(query, "", 1, signal, false);
                             if (signal.aborted || searchId !== activeSearchId) return;
-                            merged = broad.items;
+                            batch = broad.items;
                             hasMore = broad.hasMore;
                         }
                     } else {
                         const iaRes = await fetchArchiveSmart(query, cat.iaType, page, signal, false);
                         if (signal.aborted || searchId !== activeSearchId) return;
-                        merged = iaRes.items;
+                        batch = iaRes.items;
                         hasMore = iaRes.hasMore;
                     }
 
-                    renderCards(merged, append, hasMore);
+                    const combined = append ? [...state.items, ...batch] : batch;
+                    const unique = deduplicateItems(combined);
+                    state.items = append ? unique : rankAndCleanItems(unique, query, cat.id);
+                    state.hasMore = hasMore;
+                    renderVisibleList();
                 } catch (err) {
                     if (err.name === "AbortError" || searchId !== activeSearchId) return;
                     if (!append) {
@@ -1918,15 +2289,19 @@
 
                 clearNotice();
                 state.page = 1;
+                state.items = [];
+                state.activeSource = "all";
                 state.isAudiobook = false;
                 state.iaFallbackMode = false;
+
                 el.mainContainer.classList.add("has-results");
                 el.resultsArea.classList.remove("hidden");
                 el.searchIcon.classList.add("hidden");
                 el.searchSpinner.classList.remove("hidden");
+                el.sourceFilters.classList.add("hidden");
                 el.loadMoreWrap.classList.add("hidden");
                 el.liveBadge.textContent = "Searching...";
-                el.liveList.innerHTML = `<div class="empty-state"><span class="spinner"></span> Finding direct downloadable files...</div>`;
+                el.liveList.innerHTML = `<div class="empty-state"><span class="spinner"></span> Searching across public repositories...</div>`;
 
                 const urlInfo = await resolvePastedUrl(query, signal);
                 if (signal.aborted || searchId !== activeSearchId) return;
@@ -1990,22 +2365,7 @@
                     renderCategoryBar();
                     syncUrlParams();
                     saveHistory(query, inferredCat);
-
-                    if (inferredCat === "ebook") {
-                        const books = await fetchGutendex(cleanedQuery, signal);
-                        if (signal.aborted || searchId !== activeSearchId) return;
-                        renderCards([...books, ...iaRes.items], false, iaRes.hasMore);
-                    } else if (inferredCat === "software") {
-                        const repos = await fetchGitHub(cleanedQuery, signal);
-                        if (signal.aborted || searchId !== activeSearchId) return;
-                        renderCards([...repos, ...iaRes.items], false, iaRes.hasMore);
-                    } else if (inferredCat === "picture") {
-                        const imgs = await fetchCommons(cleanedQuery, signal);
-                        if (signal.aborted || searchId !== activeSearchId) return;
-                        renderCards([...imgs, ...iaRes.items], false, iaRes.hasMore);
-                    } else {
-                        renderCards(iaRes.items, false, iaRes.hasMore);
-                    }
+                    await fetchCategorySources(cleanedQuery, CATEGORIES[inferredCat], 1, false, signal, searchId);
                 } catch (err) {
                     if (err.name === "AbortError" || searchId !== activeSearchId) return;
                     el.liveBadge.textContent = "Offline";
