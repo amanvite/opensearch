@@ -30,7 +30,7 @@
             --bg-subtle: #f8f9fa;
             --bg-hover: #f1f3f4;
             --border: #dfe1e5;
-            --shadow-focus: 0 1px 6px rgba(32, 33, 36, 0.28);
+            --shadow-focus: 0 2px 10px rgba(32, 33, 36, 0.2);
             --shadow-menu: 0 8px 24px rgba(32, 33, 36, 0.14);
         }
 
@@ -56,13 +56,13 @@
             align-items: center;
             justify-content: center;
             padding: 36px 20px 10vh;
-            transition: padding 200ms ease;
+            transition: padding 220ms ease;
         }
 
         .main-container.has-results {
             justify-content: flex-start;
             padding-top: 28px;
-            padding-bottom: 48px;
+            padding-bottom: 56px;
         }
 
         .logo {
@@ -90,6 +90,10 @@
         .search-wrapper {
             width: 100%;
             max-width: 780px;
+        }
+
+        .search-box-wrap {
+            position: relative;
         }
 
         .search-bar {
@@ -161,6 +165,56 @@
             flex-shrink: 0;
         }
 
+        /* Autocomplete floating menu */
+        .suggest-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: var(--bg);
+            border: 1px solid #eceef0;
+            border-radius: 18px;
+            box-shadow: var(--shadow-menu);
+            padding: 6px;
+            margin: 0;
+            list-style: none;
+            z-index: 40;
+            display: none;
+        }
+
+        .suggest-menu.open {
+            display: block;
+        }
+
+        .suggest-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 9px 12px;
+            border: none;
+            border-radius: 12px;
+            background: transparent;
+            color: var(--text-main);
+            font: inherit;
+            font-size: 14.5px;
+            text-align: left;
+            cursor: pointer;
+            transition: background 110ms ease;
+        }
+
+        .suggest-item:hover,
+        .suggest-item.active {
+            background: var(--bg-subtle);
+        }
+
+        .suggest-item svg {
+            color: var(--text-muted);
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
         .hidden {
             display: none !important;
         }
@@ -173,16 +227,28 @@
             border-radius: 50%;
             animation: spin 0.7s linear infinite;
             display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .spinner-sm {
+            width: 12px;
+            height: 12px;
+            border-width: 1.8px;
         }
 
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
 
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
         .notice-banner {
             margin-top: 12px;
             padding: 8px 14px;
-            border-radius: 12px;
+            border-radius: 14px;
             background: var(--amber-soft);
             color: var(--amber-dark);
             font-size: 13px;
@@ -251,7 +317,7 @@
 
         .panel {
             border: 1px solid #eceef0;
-            border-radius: 16px;
+            border-radius: 18px;
             background: var(--bg);
             padding: 14px 16px;
         }
@@ -263,6 +329,12 @@
             gap: 12px;
             margin-bottom: 12px;
             flex-wrap: wrap;
+        }
+
+        .count-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .results-count {
@@ -294,7 +366,7 @@
             font-size: 13px;
             font-weight: 500;
             cursor: pointer;
-            transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+            transition: background 140ms ease, border-color 140ms ease;
         }
 
         .sort-btn:hover {
@@ -406,7 +478,7 @@
             color: var(--text-muted);
             font: inherit;
             font-size: 11.5px;
-            padding: 3px 10px;
+            padding: 4px 11px;
             border-radius: 999px;
             cursor: pointer;
             transition: all 120ms ease;
@@ -428,6 +500,38 @@
             flex-direction: column;
             gap: 10px;
         }
+
+        /* Skeleton loading cards */
+        .skeleton-card {
+            border: 1px solid #eef0f2;
+            border-radius: 14px;
+            padding: 13px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .skeleton-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .skel {
+            background: linear-gradient(90deg, #f1f3f4 25%, #f8f9fa 50%, #f1f3f4 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.3s ease-in-out infinite;
+            border-radius: 8px;
+        }
+
+        .skel-thumb { width: 48px; height: 60px; flex-shrink: 0; }
+        .skel-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .skel-title { height: 15px; width: 65%; }
+        .skel-meta { height: 12px; width: 40%; }
+        .skel-btn { width: 88px; height: 32px; border-radius: 999px; flex-shrink: 0; }
 
         .result-card {
             border: 1px solid #e8eaed;
@@ -514,6 +618,7 @@
         .source-tag.zenodo { background: #e8f0fe; color: #174ea6; }
         .source-tag.commons { background: var(--green-soft); color: var(--green-dark); }
         .source-tag.openalex { background: #f3e8fd; color: #7627bb; }
+        .source-tag.europepmc { background: #e6f4ea; color: #137333; }
         .source-tag.librivox { background: var(--amber-soft); color: var(--amber-dark); }
 
         .action-group {
@@ -564,11 +669,37 @@
             gap: 8px;
         }
 
+        .drawer-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
         .drawer-filters {
             display: flex;
             align-items: center;
             gap: 5px;
             flex-wrap: wrap;
+        }
+
+        .drawer-search {
+            height: 30px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--bg);
+            color: var(--text-main);
+            font: inherit;
+            font-size: 12px;
+            outline: none;
+            min-width: 170px;
+            transition: border-color 140ms ease;
+        }
+
+        .drawer-search:focus {
+            border-color: var(--blue);
         }
 
         .filter-chip {
@@ -694,6 +825,15 @@
             display: block;
         }
 
+        .preview-box iframe {
+            width: 100%;
+            height: 440px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #ffffff;
+            display: block;
+        }
+
         .load-more-wrap {
             margin-top: 14px;
             text-align: center;
@@ -726,8 +866,25 @@
             font-size: 13.5px;
             color: var(--text-muted);
             text-align: center;
-            padding: 16px 8px;
+            padding: 18px 8px;
             line-height: 1.5;
+        }
+
+        .retry-btn {
+            margin-top: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text-main);
+            font: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .retry-btn:hover {
+            background: var(--bg-subtle);
         }
 
         .text-btn {
@@ -738,8 +895,8 @@
             font-size: 12.5px;
             font-weight: 500;
             cursor: pointer;
-            padding: 4px 8px;
-            border-radius: 8px;
+            padding: 4px 10px;
+            border-radius: 999px;
         }
 
         .text-btn:hover {
@@ -815,10 +972,44 @@
             background: var(--bg-subtle);
         }
 
+        .scroll-top-btn {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            background: var(--bg);
+            color: var(--text-muted);
+            box-shadow: 0 4px 14px rgba(32, 33, 36, 0.12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: opacity 160ms ease, transform 160ms ease, color 140ms ease, background 140ms ease;
+            z-index: 35;
+        }
+
+        .scroll-top-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .scroll-top-btn:hover {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+        }
+
         @media (max-width: 640px) {
             .logo { font-size: 48px; margin-bottom: 22px; }
             .result-top { flex-direction: column; }
             .file-row { flex-wrap: wrap; }
+            .drawer-search { width: 100%; }
         }
     </style>
 </head>
@@ -831,32 +1022,38 @@
 
         <div class="search-wrapper">
             <form id="searchForm" novalidate>
-                <div class="search-bar">
-                    <input
-                        type="text"
-                        class="search-input"
-                        id="searchInput"
-                        placeholder="Search any book, paper, movie, song, software, or image..."
-                        autocomplete="off"
-                        spellcheck="false"
-                        autofocus
-                        aria-label="Search query"
-                    >
-                    <div class="bar-actions">
-                        <button type="button" class="icon-btn hidden" id="clearBtn" title="Clear" aria-label="Clear query">
-                            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                            </svg>
-                        </button>
-                        <button type="submit" class="icon-btn primary" id="submitBtn" title="Search" aria-label="Search">
-                            <svg class="svg-icon" id="searchIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="11" cy="11" r="8"></circle>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                            </svg>
-                            <span class="spinner hidden" id="searchSpinner" aria-hidden="true"></span>
-                        </button>
+                <div class="search-box-wrap" id="searchBoxWrap">
+                    <div class="search-bar">
+                        <input
+                            type="text"
+                            class="search-input"
+                            id="searchInput"
+                            placeholder="Search any book, paper, movie, song, software, or image..."
+                            autocomplete="off"
+                            spellcheck="false"
+                            autofocus
+                            aria-label="Search query"
+                            aria-autocomplete="list"
+                            aria-controls="suggestMenu"
+                            aria-expanded="false"
+                        >
+                        <div class="bar-actions">
+                            <button type="button" class="icon-btn hidden" id="clearBtn" title="Clear" aria-label="Clear query">
+                                <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                            <button type="submit" class="icon-btn primary" id="submitBtn" title="Search" aria-label="Search">
+                                <svg class="svg-icon" id="searchIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                                <span class="spinner hidden" id="searchSpinner" aria-hidden="true"></span>
+                            </button>
+                        </div>
                     </div>
+                    <ul class="suggest-menu" id="suggestMenu" role="listbox" aria-label="Search suggestions"></ul>
                 </div>
             </form>
 
@@ -867,7 +1064,10 @@
             <section class="results-area hidden" id="resultsArea" aria-live="polite">
                 <div class="panel">
                     <div class="panel-header">
-                        <span class="results-count" id="resultsCount">Searching...</span>
+                        <div class="count-wrap">
+                            <span class="results-count" id="resultsCount">Searching...</span>
+                            <span class="spinner spinner-sm hidden" id="streamSpinner" aria-hidden="true"></span>
+                        </div>
 
                         <div class="sort-dropdown" id="sortDropdown">
                             <button
@@ -939,15 +1139,22 @@
         </div>
     </main>
 
+    <button type="button" class="scroll-top-btn" id="scrollTopBtn" title="Back to top" aria-label="Back to top">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+    </button>
+
     <script>
         (() => {
             const STORAGE_HISTORY = "opensearch_history_v1";
             const MAX_HISTORY = 6;
             const IA_FIRST_PAGE_ROWS = 30;
             const IA_NEXT_PAGE_ROWS = 15;
-            const WIKI_TIMEOUT_MS = 2400;
+            const WIKI_TIMEOUT_MS = 2200;
             const OEMBED_TIMEOUT_MS = 2800;
             const SOURCE_TIMEOUT_MS = 4500;
+            const CACHE_TTL_MS = 5 * 60 * 1000;
 
             const SORT_LABELS = {
                 relevance: "Relevance",
@@ -974,6 +1181,7 @@
                 gutenberg: { cls: "gutenberg", label: "Project Gutenberg" },
                 zenodo: { cls: "zenodo", label: "Zenodo" },
                 openalex: { cls: "openalex", label: "OpenAlex" },
+                europepmc: { cls: "europepmc", label: "Europe PMC" },
                 github: { cls: "github", label: "GitHub Releases" },
                 gitlab: { cls: "gitlab", label: "GitLab" },
                 commons: { cls: "commons", label: "Wikimedia Commons" }
@@ -996,6 +1204,11 @@
             const SKIP_FILE_REGEX = /\.(xml|sqlite|torrent|json|log|sha1|md5|txt\.gz|html\.gz|mrc|vtt|srt\.gz)$/i;
             const SKIP_NAME_REGEX = /(^|\/).*(\.thumbs\/|__ia_thumb|_meta\.|_files\.|_scandata|_djvu|_abbyy|_hocr|_chocr|_daisy|_jp2\.zip|_marc|_lcpdf|_encrypted|itemimage)/i;
 
+            const searchCache = new Map();
+            const filesCache = new Map();
+            const suggestCache = new Map();
+            const cardNodeCache = new Map();
+
             const state = {
                 rawQuery: "",
                 searchQuery: "",
@@ -1011,19 +1224,26 @@
 
             let activeController = null;
             let activeSearchId = 0;
+            let suggestController = null;
+            let suggestTimer = null;
+            let suggestIndex = -1;
+            let suggestItems = [];
 
             const el = {
                 mainContainer: document.getElementById("mainContainer"),
                 logoBtn: document.getElementById("logoBtn"),
                 form: document.getElementById("searchForm"),
+                searchBoxWrap: document.getElementById("searchBoxWrap"),
                 searchInput: document.getElementById("searchInput"),
                 clearBtn: document.getElementById("clearBtn"),
                 searchIcon: document.getElementById("searchIcon"),
                 searchSpinner: document.getElementById("searchSpinner"),
+                suggestMenu: document.getElementById("suggestMenu"),
                 noticeBanner: document.getElementById("noticeBanner"),
                 catBar: document.getElementById("catBar"),
                 resultsArea: document.getElementById("resultsArea"),
                 resultsCount: document.getElementById("resultsCount"),
+                streamSpinner: document.getElementById("streamSpinner"),
                 sortDropdown: document.getElementById("sortDropdown"),
                 sortBtn: document.getElementById("sortBtn"),
                 sortBtnLabel: document.getElementById("sortBtnLabel"),
@@ -1034,7 +1254,8 @@
                 loadMoreBtn: document.getElementById("loadMoreBtn"),
                 recentSection: document.getElementById("recentSection"),
                 recentChips: document.getElementById("recentChips"),
-                clearHistoryBtn: document.getElementById("clearHistoryBtn")
+                clearHistoryBtn: document.getElementById("clearHistoryBtn"),
+                scrollTopBtn: document.getElementById("scrollTopBtn")
             };
 
             function formatBytes(bytes) {
@@ -1050,12 +1271,70 @@
                 return (str || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
             }
 
+            // Splits camelCase / letter-digit joins like "IronMan 2" -> "Iron Man 2"
+            function expandQueryVariants(query) {
+                const base = (query || "").trim();
+                const spaced = base
+                    .replace(/([a-z])([A-Z])/g, "$1 $2")
+                    .replace(/([A-Za-z])(\d)/g, "$1 $2")
+                    .replace(/(\d)([A-Za-z])/g, "$1 $2")
+                    .replace(/\s+/g, " ")
+                    .trim();
+                const variants = [base];
+                if (spaced && spaced.toLowerCase() !== base.toLowerCase()) {
+                    variants.push(spaced);
+                }
+                return variants;
+            }
+
+            function itemKey(item) {
+                return item.iaId ? `ia:${item.iaId}` : `${item.source}:${item.id}`;
+            }
+
+            function setCached(map, key, value, maxSize) {
+                if (map.size >= maxSize) {
+                    const firstKey = map.keys().next().value;
+                    map.delete(firstKey);
+                }
+                map.set(key, { value, ts: Date.now() });
+            }
+
+            function getCached(map, key) {
+                const entry = map.get(key);
+                if (!entry) return null;
+                if (Date.now() - entry.ts > CACHE_TTL_MS) {
+                    map.delete(key);
+                    return null;
+                }
+                return entry.value;
+            }
+
             function setResultsCountText(countOrText) {
                 if (typeof countOrText === "number") {
                     const label = countOrText === 1 ? "result found" : "results found";
                     el.resultsCount.innerHTML = `<strong>${countOrText}</strong> ${label}`;
                 } else {
                     el.resultsCount.textContent = countOrText;
+                }
+            }
+
+            function renderSkeletons(count = 4) {
+                el.liveList.innerHTML = "";
+                for (let i = 0; i < count; i++) {
+                    const card = document.createElement("div");
+                    card.className = "skeleton-card";
+                    card.setAttribute("aria-hidden", "true");
+                    card.innerHTML = `
+                        <div class="skeleton-left">
+                            <div class="skel skel-thumb"></div>
+                            <div class="skel-lines">
+                                <div class="skel skel-title" style="width:${55 + (i * 9) % 25}%"></div>
+                                <div class="skel skel-meta" style="width:${34 + (i * 7) % 18}%"></div>
+                            </div>
+                        </div>
+                        <div class="skel skel-btn"></div>
+                    `;
+                    el.liveList.appendChild(card);
                 }
             }
 
@@ -1068,6 +1347,7 @@
             }
 
             function openSortMenu() {
+                closeSuggestions();
                 el.sortMenu.classList.add("open");
                 el.sortBtn.setAttribute("aria-expanded", "true");
             }
@@ -1075,6 +1355,89 @@
             function closeSortMenu() {
                 el.sortMenu.classList.remove("open");
                 el.sortBtn.setAttribute("aria-expanded", "false");
+            }
+
+            function closeSuggestions() {
+                el.suggestMenu.classList.remove("open");
+                el.suggestMenu.innerHTML = "";
+                el.searchInput.setAttribute("aria-expanded", "false");
+                suggestItems = [];
+                suggestIndex = -1;
+            }
+
+            function highlightSuggestIndex() {
+                el.suggestMenu.querySelectorAll(".suggest-item").forEach((btn, idx) => {
+                    btn.classList.toggle("active", idx === suggestIndex);
+                });
+            }
+
+            function renderSuggestions(list) {
+                suggestItems = list;
+                suggestIndex = -1;
+                el.suggestMenu.innerHTML = "";
+
+                if (!list.length) {
+                    closeSuggestions();
+                    return;
+                }
+
+                list.forEach((text) => {
+                    const li = document.createElement("li");
+                    li.setAttribute("role", "none");
+
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "suggest-item";
+                    btn.setAttribute("role", "option");
+                    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
+                    const span = document.createElement("span");
+                    span.textContent = text;
+                    btn.appendChild(span);
+
+                    btn.addEventListener("mousedown", (e) => {
+                        e.preventDefault();
+                        el.searchInput.value = text;
+                        el.clearBtn.classList.remove("hidden");
+                        closeSuggestions();
+                        runSearch(text);
+                    });
+
+                    li.appendChild(btn);
+                    el.suggestMenu.appendChild(li);
+                });
+
+                el.suggestMenu.classList.add("open");
+                el.searchInput.setAttribute("aria-expanded", "true");
+            }
+
+            async function fetchSuggestions(rawText) {
+                const trimmed = rawText.trim();
+                if (trimmed.length < 2 || /^https?:\/\//i.test(trimmed)) {
+                    closeSuggestions();
+                    return;
+                }
+
+                const cacheKey = trimmed.toLowerCase();
+                const cached = getCached(suggestCache, cacheKey);
+                if (cached) {
+                    renderSuggestions(cached);
+                    return;
+                }
+
+                if (suggestController) suggestController.abort();
+                suggestController = new AbortController();
+
+                try {
+                    const url = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(trimmed)}&limit=6&namespace=0&format=json&origin=*`;
+                    const res = await fetch(url, { signal: suggestController.signal });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    const titles = Array.isArray(data?.[1]) ? data[1].slice(0, 6) : [];
+                    setCached(suggestCache, cacheKey, titles, 60);
+                    if (document.activeElement === el.searchInput && el.searchInput.value.trim() === trimmed) {
+                        renderSuggestions(titles);
+                    }
+                } catch (_) {}
             }
 
             function fetchWithTimeout(url, ms, parentSignal, options = {}) {
@@ -1089,7 +1452,7 @@
                 });
             }
 
-            function syncUrlParams() {
+            function syncUrlParams(push = false) {
                 if (!window.history?.replaceState) return;
                 try {
                     const url = new URL(window.location.href);
@@ -1102,17 +1465,23 @@
                         url.searchParams.set("cat", state.activeCat);
                         url.searchParams.set("sort", state.sort);
                     }
-                    window.history.replaceState({}, "", url.toString());
+                    const nextHref = url.toString();
+                    if (push && nextHref !== window.location.href) {
+                        window.history.pushState({ q: state.rawQuery, cat: state.activeCat, sort: state.sort }, "", nextHref);
+                    } else {
+                        window.history.replaceState({ q: state.rawQuery, cat: state.activeCat, sort: state.sort }, "", nextHref);
+                    }
                 } catch (_) {}
             }
 
-            function resetToHome() {
+            function resetToHome(updateHistory = true) {
                 if (activeController) {
                     activeController.abort();
                     activeController = null;
                 }
                 activeSearchId += 1;
                 closeSortMenu();
+                closeSuggestions();
 
                 state.rawQuery = "";
                 state.searchQuery = "";
@@ -1123,11 +1492,13 @@
                 state.hasMore = false;
                 state.isAudiobook = false;
                 state.iaFallbackMode = false;
+                cardNodeCache.clear();
 
                 el.searchInput.value = "";
                 el.clearBtn.classList.add("hidden");
                 el.searchIcon.classList.remove("hidden");
                 el.searchSpinner.classList.add("hidden");
+                el.streamSpinner.classList.add("hidden");
                 el.mainContainer.classList.remove("has-results");
                 el.catBar.classList.add("hidden");
                 el.catBar.innerHTML = "";
@@ -1137,7 +1508,7 @@
                 el.liveList.innerHTML = "";
                 el.loadMoreWrap.classList.add("hidden");
                 clearNotice();
-                syncUrlParams();
+                if (updateHistory) syncUrlParams(true);
                 el.searchInput.focus();
             }
 
@@ -1183,7 +1554,7 @@
                 el.noticeBanner.innerHTML = "";
             }
 
-            function scoreItem(item, query, catId) {
+            function scoreSingleVariant(item, query, catId) {
                 const normQ = normalizePlain(query);
                 const compactQ = normQ.replace(/\s+/g, "");
                 const tokens = normQ.split(" ").filter(Boolean);
@@ -1267,15 +1638,17 @@
                     if (/\b(1080p|720p|2160p|4k|bluray|blu-ray|bdrip|web-dl|hdrip|full movie)\b/.test(lowerTitle)) {
                         score += 75;
                     }
-                    const askedForClip = /\b(song|trailer|teaser|clip|scene|promo|review|reaction)\b/.test(state.rawQuery.toLowerCase());
-                    if (!askedForClip && /\b(video song|trailer|teaser|promo|lyrical|review|reaction)\b/.test(lowerTitle)) {
-                        score -= 90;
+                    const askedForClip = /\b(song|trailer|teaser|clip|scene|promo|review|reaction|preview)\b/.test(state.rawQuery.toLowerCase());
+                    if (!askedForClip && /\b(video song|trailer|teaser|promo|lyrical|review|reaction|preview|scene|clip)\b/.test(lowerTitle)) {
+                        score -= 95;
                     }
                 } else if (catId === "ebook") {
                     if (/\b(pdf|epub|complete|edition|unabridged)\b/.test(lowerTitle)) score += 30;
                     if (item.source === "gutenberg" || item.source === "openlibrary") score += 20;
                 } else if (catId === "software") {
                     if (item.source === "github" || item.source === "gitlab") score += 35;
+                } else if (catId === "papers") {
+                    if (item.source === "openalex" || item.source === "europepmc") score += 25;
                 }
 
                 const pop = Number(item.popScore) || 0;
@@ -1286,13 +1659,23 @@
                 return { score, tier };
             }
 
+            function scoreItem(item, query, catId) {
+                const variants = expandQueryVariants(query);
+                let best = { score: -Infinity, tier: 0 };
+                for (const v of variants) {
+                    const res = scoreSingleVariant(item, v, catId);
+                    if (res.score > best.score) best = res;
+                }
+                return best;
+            }
+
             function rankAndCleanItems(items, query, catId) {
                 const scored = items.map((item) => {
                     const r = scoreItem(item, query, catId);
                     return { ...item, _score: r.score, _tier: r.tier };
                 });
 
-                const wordCount = normalizePlain(query).split(" ").filter(Boolean).length;
+                const wordCount = normalizePlain(expandQueryVariants(query).slice(-1)[0]).split(" ").filter(Boolean).length;
                 const strongCount = scored.filter((i) => i._tier >= 3).length;
 
                 let filtered = scored;
@@ -1401,13 +1784,14 @@
 
             async function queryWikipedia(query, signal) {
                 try {
-                    const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=1&srinfo=suggestion&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=4&prop=description|extracts&exintro=1&explaintext=1&exsentences=1&format=json&formatversion=2&origin=*`;
+                    const wikiQ = expandQueryVariants(query).slice(-1)[0];
+                    const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(wikiQ)}&srlimit=1&srinfo=suggestion&generator=search&gsrsearch=${encodeURIComponent(wikiQ)}&gsrlimit=4&prop=description|extracts&exintro=1&explaintext=1&exsentences=1&format=json&formatversion=2&origin=*`;
                     const res = await fetchWithTimeout(url, WIKI_TIMEOUT_MS, signal);
                     if (!res.ok) return { detected: null, suggestion: null };
                     const data = await res.json();
 
                     const pages = (data?.query?.pages || []).sort((a, b) => (a.index || 99) - (b.index || 99));
-                    const normQuery = normalizePlain(query);
+                    const normQuery = normalizePlain(wikiQ);
                     const hasExactTitle = pages.some((p) => {
                         const nt = normalizePlain(p.title);
                         return nt === normQuery || nt.startsWith(normQuery + " ");
@@ -1468,7 +1852,7 @@
                         state.page = 1;
                         state.iaFallbackMode = false;
                         renderCategoryBar();
-                        syncUrlParams();
+                        syncUrlParams(true);
                         fetchCategorySources(state.searchQuery, CATEGORIES[id], 1, false);
                     });
                     el.catBar.appendChild(btn);
@@ -1478,27 +1862,39 @@
             }
 
             function buildArchiveQuery(query, mode) {
-                const cleaned = query.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, " ").trim();
-                const tokens = cleaned.split(/\s+/).filter(Boolean);
-                if (!tokens.length) return "";
+                const variants = expandQueryVariants(query);
+                const clauses = [];
 
-                const phrase = tokens.join(" ");
-                const compact = tokens.join("");
+                variants.forEach((v) => {
+                    const cleaned = v.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, " ").trim();
+                    const tokens = cleaned.split(/\s+/).filter(Boolean);
+                    if (!tokens.length) return;
 
-                if (mode === "phrase" && tokens.length > 1) {
-                    return `(title:("${phrase}")^10 OR title:(${compact}*)^8)`;
-                }
+                    const phrase = tokens.join(" ");
+                    const compact = tokens.join("");
 
-                if (mode === "title") {
-                    if (tokens.length === 1) return `title:(${tokens[0]})`;
-                    const allInTitle = tokens.map((t) => `title:(${t})`).join(" AND ");
-                    return `(title:("${phrase}")^12 OR title:(${compact}*)^9 OR (${allInTitle}))`;
-                }
+                    if (mode === "phrase" && tokens.length > 1) {
+                        clauses.push(`title:("${phrase}")^10`);
+                        if (compact.length >= 4) clauses.push(`title:(${compact}*)^8`);
+                    } else if (mode === "title") {
+                        if (tokens.length === 1) {
+                            clauses.push(`title:(${tokens[0]})`);
+                        } else {
+                            clauses.push(`title:("${phrase}")^12`);
+                            if (compact.length >= 4) clauses.push(`title:(${compact}*)^9`);
+                            clauses.push(`(${tokens.map((t) => `title:(${t})`).join(" AND ")})`);
+                        }
+                    } else {
+                        if (tokens.length === 1) {
+                            clauses.push(`(title:(${tokens[0]})^4 OR subject:(${tokens[0]})^2 OR ${tokens[0]})`);
+                        } else {
+                            clauses.push(`(title:("${phrase}")^10 OR "${phrase}"^4 OR (${tokens.join(" AND ")}))`);
+                        }
+                    }
+                });
 
-                if (tokens.length === 1) {
-                    return `(title:(${tokens[0]})^4 OR subject:(${tokens[0]})^2 OR ${tokens[0]})`;
-                }
-                return `(title:("${phrase}")^10 OR "${phrase}"^4 OR (${tokens.join(" AND ")}))`;
+                const uniqueClauses = [...new Set(clauses)];
+                return uniqueClauses.length ? `(${uniqueClauses.join(" OR ")})` : "";
             }
 
             function getArchiveSortParam() {
@@ -1549,7 +1945,8 @@
             }
 
             async function fetchArchiveSmart(query, iaType, page, signal, librivoxOnly = false) {
-                const tokens = normalizePlain(query).split(" ").filter(Boolean);
+                const expanded = expandQueryVariants(query).slice(-1)[0];
+                const tokens = normalizePlain(expanded).split(" ").filter(Boolean);
                 const rows = page === 1 ? IA_FIRST_PAGE_ROWS : IA_NEXT_PAGE_ROWS;
 
                 if (page === 1) {
@@ -1581,7 +1978,8 @@
 
             async function fetchOpenLibrary(query, signal) {
                 try {
-                    const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&fields=key,title,author_name,first_publish_year,cover_i,ia,ebook_access&limit=10`;
+                    const q = expandQueryVariants(query).slice(-1)[0];
+                    const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&fields=key,title,author_name,first_publish_year,cover_i,ia,ebook_access&limit=10`;
                     const res = await fetchWithTimeout(url, SOURCE_TIMEOUT_MS, signal);
                     if (!res.ok) return [];
                     const data = await res.json();
@@ -1607,9 +2005,10 @@
 
             async function fetchZenodo(query, zenodoType, signal) {
                 try {
+                    const q = expandQueryVariants(query).slice(-1)[0];
                     const sortParam = state.sort === "newest" ? "mostrecent" : "bestmatch";
                     const typeParam = zenodoType ? `&type=${encodeURIComponent(zenodoType)}` : "";
-                    const url = `https://zenodo.org/api/records?q=${encodeURIComponent(query)}&access_status=open${typeParam}&sort=${sortParam}&size=8`;
+                    const url = `https://zenodo.org/api/records?q=${encodeURIComponent(q)}&access_status=open${typeParam}&sort=${sortParam}&size=8`;
                     const res = await fetchWithTimeout(url, SOURCE_TIMEOUT_MS, signal);
                     if (!res.ok) return [];
                     const data = await res.json();
@@ -1647,12 +2046,13 @@
 
             async function fetchOpenAlex(query, page, signal) {
                 try {
+                    const q = expandQueryVariants(query).slice(-1)[0];
                     const sortMap = {
                         popular: "cited_by_count:desc",
                         newest: "publication_year:desc",
                         relevance: "relevance_score:desc"
                     };
-                    const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&filter=is_oa:true&sort=${sortMap[state.sort] || "relevance_score:desc"}&per-page=12&page=${page}`;
+                    const url = `https://api.openalex.org/works?search=${encodeURIComponent(q)}&filter=is_oa:true&sort=${sortMap[state.sort] || "relevance_score:desc"}&per-page=12&page=${page}`;
                     const res = await fetchWithTimeout(url, SOURCE_TIMEOUT_MS, signal);
                     if (!res.ok) return { items: [], hasMore: false };
                     const data = await res.json();
@@ -1686,10 +2086,51 @@
                 }
             }
 
+            async function fetchEuropePMC(query, signal) {
+                try {
+                    const q = expandQueryVariants(query).slice(-1)[0];
+                    const sortClause = state.sort === "newest" ? " sort_date:y" : (state.sort === "popular" ? " sort_cited:y" : "");
+                    const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(`(${q}) AND OPEN_ACCESS:y${sortClause}`)}&format=json&resultType=core&pageSize=8`;
+                    const res = await fetchWithTimeout(url, SOURCE_TIMEOUT_MS, signal);
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    const results = data?.resultList?.result || [];
+
+                    return results
+                        .map((r) => {
+                            const urls = r.fullTextUrlList?.fullTextUrl || [];
+                            const pdfObj = urls.find((u) => u.documentStyle === "pdf" && u.availabilityCode === "OA") || urls.find((u) => u.documentStyle === "pdf");
+                            const htmlObj = urls.find((u) => u.availabilityCode === "OA") || urls[0];
+                            const target = pdfObj || htmlObj;
+                            if (!target?.url) return null;
+
+                            const pageUrl = r.pmcid
+                                ? `https://europepmc.org/article/PMC/${r.pmcid}`
+                                : target.url;
+
+                            return {
+                                source: "europepmc",
+                                id: r.id || r.pmcid || r.title,
+                                title: r.title || "Untitled paper",
+                                creator: r.authorString || "",
+                                year: r.pubYear || "",
+                                popScore: Number(r.citedByCount) || 0,
+                                stat: r.citedByCount ? `${Number(r.citedByCount).toLocaleString()} citations` : "",
+                                pageUrl,
+                                directLinks: [{ label: pdfObj ? "Direct PDF" : "Full Text", url: target.url }]
+                            };
+                        })
+                        .filter(Boolean);
+                } catch (_) {
+                    return [];
+                }
+            }
+
             async function fetchGutendex(query, signal) {
                 try {
+                    const q = expandQueryVariants(query).slice(-1)[0];
                     const res = await fetchWithTimeout(
-                        `https://gutendex.com/books/?search=${encodeURIComponent(query)}`,
+                        `https://gutendex.com/books/?search=${encodeURIComponent(q)}`,
                         SOURCE_TIMEOUT_MS,
                         signal
                     );
@@ -1775,12 +2216,13 @@
 
             async function fetchCommons(query, mediaKind, signal) {
                 try {
+                    const q = expandQueryVariants(query).slice(-1)[0];
                     const filetypeClause = mediaKind === "video"
                         ? " filetype:video"
                         : mediaKind === "audio"
                             ? " filetype:audio"
                             : " filetype:bitmap|drawing";
-                    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(query + filetypeClause)}&gsrlimit=6&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=160&format=json&formatversion=2&origin=*`;
+                    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q + filetypeClause)}&gsrlimit=6&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=160&format=json&formatversion=2&origin=*`;
                     const res = await fetchWithTimeout(url, SOURCE_TIMEOUT_MS, signal);
                     if (!res.ok) return [];
                     const data = await res.json();
@@ -1818,6 +2260,7 @@
                 if (AUDIO_PREVIEW_EXTS.has(ext)) return "audio";
                 if (VIDEO_PREVIEW_EXTS.has(ext)) return "video";
                 if (IMAGE_PREVIEW_EXTS.has(ext)) return "image";
+                if (ext === "pdf") return "pdf";
                 return null;
             }
 
@@ -1841,6 +2284,10 @@
                     .map(([ext]) => ext);
 
                 let activeExt = "all";
+                let filterText = "";
+
+                const toolbar = document.createElement("div");
+                toolbar.className = "drawer-toolbar";
                 const filterBar = document.createElement("div");
                 filterBar.className = "drawer-filters";
                 const rowsBox = document.createElement("div");
@@ -1848,7 +2295,17 @@
 
                 const renderRows = (limit) => {
                     rowsBox.innerHTML = "";
-                    const filtered = activeExt === "all" ? files : files.filter((f) => f.ext === activeExt);
+                    const needle = filterText.trim().toLowerCase();
+                    const filtered = files.filter((f) => {
+                        if (activeExt !== "all" && f.ext !== activeExt) return false;
+                        if (needle && !f.name.toLowerCase().includes(needle)) return false;
+                        return true;
+                    });
+
+                    if (!filtered.length) {
+                        rowsBox.innerHTML = `<div class="empty-state">No matching files in this item.</div>`;
+                        return;
+                    }
 
                     filtered.slice(0, limit).forEach((file) => {
                         const itemWrap = document.createElement("div");
@@ -1900,6 +2357,12 @@
                                     video.preload = "metadata";
                                     video.src = file.url;
                                     box.appendChild(video);
+                                } else if (previewType === "pdf") {
+                                    const iframe = document.createElement("iframe");
+                                    iframe.src = file.url;
+                                    iframe.title = file.name;
+                                    iframe.loading = "lazy";
+                                    box.appendChild(iframe);
                                 } else {
                                     const img = document.createElement("img");
                                     img.src = file.url;
@@ -1950,7 +2413,24 @@
                         });
                         filterBar.appendChild(btn);
                     });
-                    drawerEl.appendChild(filterBar);
+                    toolbar.appendChild(filterBar);
+                }
+
+                if (files.length >= 8) {
+                    const searchBox = document.createElement("input");
+                    searchBox.type = "search";
+                    searchBox.className = "drawer-search";
+                    searchBox.placeholder = `Filter ${files.length} files...`;
+                    searchBox.setAttribute("aria-label", "Filter files");
+                    searchBox.addEventListener("input", () => {
+                        filterText = searchBox.value;
+                        renderRows(15);
+                    });
+                    toolbar.appendChild(searchBox);
+                }
+
+                if (toolbar.children.length > 0) {
+                    drawerEl.appendChild(toolbar);
                 }
 
                 drawerEl.appendChild(rowsBox);
@@ -1968,6 +2448,14 @@
                     return;
                 }
 
+                const cacheKey = `ia:${identifier}:${state.activeCat}`;
+                const cached = getCached(filesCache, cacheKey);
+                if (cached) {
+                    populateFileDrawer(drawerEl, cached);
+                    btnEl.textContent = "Hide files";
+                    return;
+                }
+
                 btnEl.disabled = true;
                 btnEl.textContent = "Loading...";
 
@@ -1977,7 +2465,9 @@
                     const data = await res.json();
                     const rawFiles = Array.isArray(data.result) ? data.result : [];
                     const preferredExts = (CATEGORIES[state.activeCat] || CATEGORIES.all).exts;
-                    const queryTokens = normalizePlain(state.searchQuery).split(" ").filter((t) => t.length >= 2);
+                    const queryTokens = normalizePlain(expandQueryVariants(state.searchQuery).slice(-1)[0])
+                        .split(" ")
+                        .filter((t) => t.length >= 2);
 
                     const files = rawFiles
                         .filter((f) => f?.name && !SKIP_FILE_REGEX.test(f.name) && !SKIP_NAME_REGEX.test(f.name))
@@ -1998,6 +2488,7 @@
                         })
                         .sort((a, b) => b.score - a.score || b.numSize - a.numSize);
 
+                    setCached(filesCache, cacheKey, files, 60);
                     populateFileDrawer(drawerEl, files);
                     btnEl.textContent = "Hide files";
                 } catch (_) {
@@ -2013,6 +2504,14 @@
                 if (drawerEl.dataset.loaded === "1") {
                     const nowHidden = drawerEl.classList.toggle("hidden");
                     btnEl.textContent = nowHidden ? "Show release" : "Hide release";
+                    return;
+                }
+
+                const cacheKey = `gh:${repoFullName}`;
+                const cached = getCached(filesCache, cacheKey);
+                if (cached) {
+                    populateFileDrawer(drawerEl, cached);
+                    btnEl.textContent = "Hide release";
                     return;
                 }
 
@@ -2042,6 +2541,7 @@
                         }))
                         : [{ name: `${release.tag_name || "Latest"} source (.zip)`, ext: "zip", size: 0, url: release.zipball_url }];
 
+                    setCached(filesCache, cacheKey, files, 60);
                     populateFileDrawer(drawerEl, files);
                     btnEl.textContent = "Hide release";
                 } catch (_) {
@@ -2057,6 +2557,14 @@
                 if (drawerEl.dataset.loaded === "1") {
                     const nowHidden = drawerEl.classList.toggle("hidden");
                     btnEl.textContent = nowHidden ? "Show release" : "Hide release";
+                    return;
+                }
+
+                const cacheKey = `gl:${projectId}`;
+                const cached = getCached(filesCache, cacheKey);
+                if (cached) {
+                    populateFileDrawer(drawerEl, cached);
+                    btnEl.textContent = "Hide release";
                     return;
                 }
 
@@ -2090,7 +2598,9 @@
                         url: s.url
                     }));
 
-                    populateFileDrawer(drawerEl, [...links, ...sources]);
+                    const combined = [...links, ...sources];
+                    setCached(filesCache, cacheKey, combined, 60);
+                    populateFileDrawer(drawerEl, combined);
                     btnEl.textContent = "Hide release";
                 } catch (_) {
                     drawerEl.classList.remove("hidden");
@@ -2101,7 +2611,11 @@
                 }
             }
 
-            function createCard(item) {
+            function getOrCreateCard(item) {
+                const key = itemKey(item);
+                const existing = cardNodeCache.get(key);
+                if (existing) return existing;
+
                 const card = document.createElement("article");
                 card.className = "result-card";
 
@@ -2207,6 +2721,8 @@
                 top.appendChild(actions);
                 card.appendChild(top);
                 if (!item.directLinks) card.appendChild(drawer);
+
+                cardNodeCache.set(key, card);
                 return card;
             }
 
@@ -2230,7 +2746,7 @@
                 allBtn.textContent = `All sources (${state.items.length})`;
                 allBtn.addEventListener("click", () => {
                     state.activeSource = "all";
-                    renderVisibleList();
+                    renderVisibleList(false);
                 });
                 el.sourceFilters.appendChild(allBtn);
 
@@ -2242,7 +2758,7 @@
                     btn.textContent = `${info.label} (${counts[src]})`;
                     btn.addEventListener("click", () => {
                         state.activeSource = src;
-                        renderVisibleList();
+                        renderVisibleList(false);
                     });
                     el.sourceFilters.appendChild(btn);
                 });
@@ -2250,29 +2766,49 @@
                 el.sourceFilters.classList.remove("hidden");
             }
 
-            function renderVisibleList() {
+            function renderVisibleList(isStreaming = false) {
                 renderSourceFilters();
                 const visible = state.activeSource === "all"
                     ? state.items
                     : state.items.filter((i) => i.source === state.activeSource);
 
-                el.liveList.innerHTML = "";
-                setResultsCountText(visible.length);
-
                 if (!visible.length) {
+                    if (isStreaming) return;
+                    el.liveList.innerHTML = "";
+                    setResultsCountText(0);
                     el.loadMoreWrap.classList.add("hidden");
                     el.liveList.innerHTML = `<div class="empty-state">No open direct files found for this query. Try a shorter title, check spelling, or switch categories above.</div>`;
                     return;
                 }
 
-                visible.forEach((item) => el.liveList.appendChild(createCard(item)));
-                el.loadMoreWrap.classList.toggle("hidden", !state.hasMore || state.activeSource !== "all");
+                setResultsCountText(visible.length);
+
+                // Clear skeleton placeholders if present
+                el.liveList.querySelectorAll(".skeleton-card, .empty-state").forEach((n) => n.remove());
+
+                const hasActiveMedia = Boolean(el.liveList.querySelector(".preview-box"));
+                const desiredNodes = visible.map((item) => getOrCreateCard(item));
+
+                if (hasActiveMedia) {
+                    // Append only new cards while media preview is open so playback never interrupts
+                    desiredNodes.forEach((node) => {
+                        if (!el.liveList.contains(node)) el.liveList.appendChild(node);
+                    });
+                } else {
+                    const desiredSet = new Set(desiredNodes);
+                    [...el.liveList.children].forEach((child) => {
+                        if (!desiredSet.has(child)) child.remove();
+                    });
+                    desiredNodes.forEach((node) => el.liveList.appendChild(node));
+                }
+
+                el.loadMoreWrap.classList.toggle("hidden", isStreaming || !state.hasMore || state.activeSource !== "all");
             }
 
             function deduplicateItems(items) {
                 const seen = new Set();
                 return items.filter((item) => {
-                    const key = item.iaId ? `ia:${item.iaId}` : `${item.source}:${item.id}`;
+                    const key = itemKey(item);
                     if (seen.has(key)) return false;
                     seen.add(key);
                     return true;
@@ -2290,103 +2826,144 @@
                     searchId = ++activeSearchId;
                 }
 
+                const cacheKey = `${query.toLowerCase()}|${cat.id}|${state.sort}|${state.isAudiobook ? 1 : 0}`;
+                if (!append && page === 1) {
+                    const cached = getCached(searchCache, cacheKey);
+                    if (cached) {
+                        cardNodeCache.clear();
+                        state.items = cached.items;
+                        state.hasMore = cached.hasMore;
+                        state.activeSource = "all";
+                        el.searchIcon.classList.remove("hidden");
+                        el.searchSpinner.classList.add("hidden");
+                        el.streamSpinner.classList.add("hidden");
+                        renderVisibleList(false);
+                        return;
+                    }
+                }
+
                 if (!append) {
+                    cardNodeCache.clear();
                     state.items = [];
                     state.activeSource = "all";
                     el.searchIcon.classList.add("hidden");
                     el.searchSpinner.classList.remove("hidden");
+                    el.streamSpinner.classList.remove("hidden");
                     setResultsCountText("Searching...");
                     el.sourceFilters.classList.add("hidden");
                     el.loadMoreWrap.classList.add("hidden");
-                    el.liveList.innerHTML = `<div class="empty-state"><span class="spinner"></span> Searching across public repositories...</div>`;
+                    renderSkeletons(4);
                 } else {
                     el.loadMoreBtn.disabled = true;
                     el.loadMoreBtn.textContent = "Loading...";
                 }
 
                 try {
-                    let batch = [];
-                    let hasMore = false;
+                    if (append && page > 1) {
+                        const moreRes = cat.id === "papers"
+                            ? await fetchOpenAlex(query, page, signal)
+                            : await fetchArchiveSmart(query, cat.iaType, page, signal, false);
 
-                    if (cat.id === "papers") {
-                        const [oa, zen, ia] = await Promise.all([
-                            fetchOpenAlex(query, page, signal),
-                            page === 1 ? fetchZenodo(query, "publication", signal) : Promise.resolve([]),
-                            page === 1 ? fetchArchiveSmart(query, "texts", 1, signal, false) : Promise.resolve({ items: [], hasMore: false })
-                        ]);
                         if (signal.aborted || searchId !== activeSearchId) return;
-                        batch = [...oa.items, ...zen, ...ia.items];
-                        hasMore = oa.hasMore;
-                    } else if (page === 1) {
-                        const iaJob = fetchArchiveSmart(query, cat.iaType, 1, signal, false);
-                        const extraJobs = [];
-
-                        if (cat.id === "ebook") {
-                            extraJobs.push(fetchOpenLibrary(query, signal));
-                            extraJobs.push(fetchGutendex(query, signal));
-                            extraJobs.push(fetchZenodo(query, "publication", signal));
-                        } else if (cat.id === "video") {
-                            extraJobs.push(fetchCommons(query, "video", signal));
-                            extraJobs.push(fetchZenodo(query, "video", signal));
-                        } else if (cat.id === "audio") {
-                            extraJobs.push(fetchCommons(query, "audio", signal));
-                            if (state.isAudiobook) {
-                                extraJobs.push(fetchArchiveSmart(query, "audio", 1, signal, true).then((r) => r.items));
-                            }
-                        } else if (cat.id === "software") {
-                            extraJobs.push(fetchGitHub(query, signal));
-                            extraJobs.push(fetchGitLab(query, signal));
-                            extraJobs.push(fetchZenodo(query, "software", signal));
-                        } else if (cat.id === "picture") {
-                            extraJobs.push(fetchCommons(query, "image", signal));
-                            extraJobs.push(fetchZenodo(query, "image", signal));
-                        } else if (cat.id === "all") {
-                            extraJobs.push(fetchZenodo(query, "", signal));
-                            extraJobs.push(fetchOpenLibrary(query, signal));
-                            extraJobs.push(fetchGitHub(query, signal));
-                        }
-
-                        const [iaRes, ...extras] = await Promise.all([iaJob, ...extraJobs]);
-                        if (signal.aborted || searchId !== activeSearchId) return;
-
-                        batch = [...iaRes.items, ...extras.flat()];
-                        hasMore = iaRes.hasMore;
-
-                        if (!batch.length && cat.iaType) {
-                            const broad = await fetchArchiveSmart(query, "", 1, signal, false);
-                            if (signal.aborted || searchId !== activeSearchId) return;
-                            batch = broad.items;
-                            hasMore = broad.hasMore;
-                        }
-                    } else {
-                        const iaRes = await fetchArchiveSmart(query, cat.iaType, page, signal, false);
-                        if (signal.aborted || searchId !== activeSearchId) return;
-                        batch = iaRes.items;
-                        hasMore = iaRes.hasMore;
+                        state.items = deduplicateItems([...state.items, ...moreRes.items]);
+                        state.hasMore = moreRes.hasMore;
+                        renderVisibleList(false);
+                        return;
                     }
 
-                    const combined = append ? [...state.items, ...batch] : batch;
-                    const unique = deduplicateItems(combined);
-                    state.items = append ? unique : rankAndCleanItems(unique, query, cat.id);
+                    // Progressive streaming for page 1: render as soon as each source resolves
+                    let collected = [];
+                    let hasMore = false;
+                    let completedCount = 0;
+
+                    const jobs = [];
+                    if (cat.id === "papers") {
+                        jobs.push(fetchOpenAlex(query, 1, signal).then((r) => { hasMore = hasMore || r.hasMore; return r.items; }));
+                        jobs.push(fetchEuropePMC(query, signal));
+                        jobs.push(fetchZenodo(query, "publication", signal));
+                        jobs.push(fetchArchiveSmart(query, "texts", 1, signal, false).then((r) => r.items));
+                    } else {
+                        jobs.push(fetchArchiveSmart(query, cat.iaType, 1, signal, false).then((r) => { hasMore = hasMore || r.hasMore; return r.items; }));
+
+                        if (cat.id === "ebook") {
+                            jobs.push(fetchOpenLibrary(query, signal));
+                            jobs.push(fetchGutendex(query, signal));
+                            jobs.push(fetchZenodo(query, "publication", signal));
+                        } else if (cat.id === "video") {
+                            jobs.push(fetchCommons(query, "video", signal));
+                            jobs.push(fetchZenodo(query, "video", signal));
+                        } else if (cat.id === "audio") {
+                            jobs.push(fetchCommons(query, "audio", signal));
+                            if (state.isAudiobook) {
+                                jobs.push(fetchArchiveSmart(query, "audio", 1, signal, true).then((r) => r.items));
+                            }
+                        } else if (cat.id === "software") {
+                            jobs.push(fetchGitHub(query, signal));
+                            jobs.push(fetchGitLab(query, signal));
+                            jobs.push(fetchZenodo(query, "software", signal));
+                        } else if (cat.id === "picture") {
+                            jobs.push(fetchCommons(query, "image", signal));
+                            jobs.push(fetchZenodo(query, "image", signal));
+                        } else if (cat.id === "all") {
+                            jobs.push(fetchZenodo(query, "", signal));
+                            jobs.push(fetchOpenLibrary(query, signal));
+                            jobs.push(fetchGitHub(query, signal));
+                        }
+                    }
+
+                    const totalJobs = jobs.length;
+                    const wrapped = jobs.map((promise) =>
+                        promise
+                            .then((items) => {
+                                if (signal.aborted || searchId !== activeSearchId) return;
+                                completedCount += 1;
+                                if (Array.isArray(items) && items.length > 0) {
+                                    collected = deduplicateItems([...collected, ...items]);
+                                    state.items = rankAndCleanItems(collected, query, cat.id);
+                                    state.hasMore = hasMore;
+                                    renderVisibleList(completedCount < totalJobs);
+                                }
+                            })
+                            .catch(() => {
+                                completedCount += 1;
+                            })
+                    );
+
+                    await Promise.all(wrapped);
+                    if (signal.aborted || searchId !== activeSearchId) return;
+
+                    if (!collected.length && cat.iaType) {
+                        const broad = await fetchArchiveSmart(query, "", 1, signal, false);
+                        if (signal.aborted || searchId !== activeSearchId) return;
+                        collected = deduplicateItems(broad.items);
+                        hasMore = broad.hasMore;
+                        state.items = rankAndCleanItems(collected, query, cat.id);
+                    }
+
                     state.hasMore = hasMore;
-                    renderVisibleList();
+                    setCached(searchCache, cacheKey, { items: state.items, hasMore: state.hasMore }, 30);
+                    renderVisibleList(false);
                 } catch (err) {
                     if (err.name === "AbortError" || searchId !== activeSearchId) return;
                     if (!append) {
                         setResultsCountText("Offline");
-                        el.liveList.innerHTML = `<div class="empty-state">Live lookup timed out. Check your connection and try again.</div>`;
+                        el.liveList.innerHTML = `<div class="empty-state">Live lookup timed out. Check your connection and try again.<br><button type="button" class="retry-btn" id="retryBtn">Retry search</button></div>`;
+                        document.getElementById("retryBtn")?.addEventListener("click", () => {
+                            fetchCategorySources(query, cat, 1, false);
+                        });
                     }
                 } finally {
                     if (!signal.aborted && searchId === activeSearchId) {
                         el.searchIcon.classList.remove("hidden");
                         el.searchSpinner.classList.add("hidden");
+                        el.streamSpinner.classList.add("hidden");
                         el.loadMoreBtn.disabled = false;
                         el.loadMoreBtn.textContent = "Load more results";
                     }
                 }
             }
 
-            async function runSearch(rawInput, forcedCat = null) {
+            async function runSearch(rawInput, forcedCat = null, pushHistory = true) {
                 let query = (rawInput || "").trim();
                 if (!query) {
                     el.searchInput.focus();
@@ -2400,6 +2977,9 @@
 
                 clearNotice();
                 closeSortMenu();
+                closeSuggestions();
+                cardNodeCache.clear();
+
                 state.page = 1;
                 state.items = [];
                 state.activeSource = "all";
@@ -2410,10 +2990,11 @@
                 el.resultsArea.classList.remove("hidden");
                 el.searchIcon.classList.add("hidden");
                 el.searchSpinner.classList.remove("hidden");
+                el.streamSpinner.classList.remove("hidden");
                 el.sourceFilters.classList.add("hidden");
                 el.loadMoreWrap.classList.add("hidden");
                 setResultsCountText("Searching...");
-                el.liveList.innerHTML = `<div class="empty-state"><span class="spinner"></span> Searching across public repositories...</div>`;
+                renderSkeletons(4);
 
                 const urlInfo = await resolvePastedUrl(query, signal);
                 if (signal.aborted || searchId !== activeSearchId) return;
@@ -2422,7 +3003,8 @@
                     if (!urlInfo.extractedQuery) {
                         el.searchIcon.classList.remove("hidden");
                         el.searchSpinner.classList.add("hidden");
-                        setResultsCountText("0 results found");
+                        el.streamSpinner.classList.add("hidden");
+                        setResultsCountText(0);
                         el.liveList.innerHTML = `<div class="empty-state">OpenSearch searches public archives by title rather than raw URLs. Enter the book, video, song, or software name instead.</div>`;
                         return;
                     }
@@ -2441,7 +3023,7 @@
                 if (forcedCat && CATEGORIES[forcedCat]) {
                     state.activeCat = forcedCat;
                     renderCategoryBar();
-                    syncUrlParams();
+                    syncUrlParams(pushHistory);
                     saveHistory(query, forcedCat);
                     await fetchCategorySources(cleanedQuery, CATEGORIES[forcedCat], 1, false, signal, searchId);
                     return;
@@ -2462,7 +3044,7 @@
                     state.activeCat = detected.cat;
                     state.isAudiobook = Boolean(detected.audiobook);
                     renderCategoryBar();
-                    syncUrlParams();
+                    syncUrlParams(pushHistory);
                     saveHistory(query, detected.cat);
                     await fetchCategorySources(cleanedQuery, CATEGORIES[detected.cat], 1, false, signal, searchId);
                     return;
@@ -2475,17 +3057,19 @@
                     const inferredCat = detectFromArchiveDocs(iaRes.items);
                     state.activeCat = inferredCat;
                     renderCategoryBar();
-                    syncUrlParams();
+                    syncUrlParams(pushHistory);
                     saveHistory(query, inferredCat);
                     await fetchCategorySources(cleanedQuery, CATEGORIES[inferredCat], 1, false, signal, searchId);
                 } catch (err) {
                     if (err.name === "AbortError" || searchId !== activeSearchId) return;
                     setResultsCountText("Offline");
-                    el.liveList.innerHTML = `<div class="empty-state">Live lookup timed out. Check your connection and try again.</div>`;
+                    el.liveList.innerHTML = `<div class="empty-state">Live lookup timed out. Check your connection and try again.<br><button type="button" class="retry-btn" id="retryBtn">Retry search</button></div>`;
+                    document.getElementById("retryBtn")?.addEventListener("click", () => runSearch(query, forcedCat, false));
                 } finally {
                     if (!signal.aborted && searchId === activeSearchId) {
                         el.searchIcon.classList.remove("hidden");
                         el.searchSpinner.classList.add("hidden");
+                        el.streamSpinner.classList.add("hidden");
                     }
                 }
             }
@@ -2517,18 +3101,51 @@
                 });
             }
 
+            // Input & autocomplete events
             el.searchInput.addEventListener("input", () => {
-                el.clearBtn.classList.toggle("hidden", el.searchInput.value.trim().length === 0);
+                const val = el.searchInput.value;
+                el.clearBtn.classList.toggle("hidden", val.trim().length === 0);
+                clearTimeout(suggestTimer);
+                if (val.trim().length < 2) {
+                    closeSuggestions();
+                    return;
+                }
+                suggestTimer = setTimeout(() => fetchSuggestions(val), 200);
             });
 
-            el.clearBtn.addEventListener("click", resetToHome);
-            el.logoBtn.addEventListener("click", resetToHome);
+            el.searchInput.addEventListener("keydown", (e) => {
+                if (!el.suggestMenu.classList.contains("open") || !suggestItems.length) return;
+
+                if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    suggestIndex = (suggestIndex + 1) % suggestItems.length;
+                    highlightSuggestIndex();
+                } else if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    suggestIndex = (suggestIndex - 1 + suggestItems.length) % suggestItems.length;
+                    highlightSuggestIndex();
+                } else if (e.key === "Enter" && suggestIndex >= 0) {
+                    e.preventDefault();
+                    const picked = suggestItems[suggestIndex];
+                    el.searchInput.value = picked;
+                    el.clearBtn.classList.remove("hidden");
+                    closeSuggestions();
+                    runSearch(picked);
+                } else if (e.key === "Escape") {
+                    closeSuggestions();
+                }
+            });
+
+            el.clearBtn.addEventListener("click", () => resetToHome(true));
+            el.logoBtn.addEventListener("click", () => resetToHome(true));
 
             el.form.addEventListener("submit", (e) => {
                 e.preventDefault();
+                closeSuggestions();
                 runSearch(el.searchInput.value);
             });
 
+            // Sort dropdown events
             el.sortBtn.addEventListener("click", (e) => {
                 e.stopPropagation();
                 if (el.sortMenu.classList.contains("open")) {
@@ -2555,7 +3172,7 @@
 
                 updateSortUI(chosen);
                 state.page = 1;
-                syncUrlParams();
+                syncUrlParams(true);
                 if (state.searchQuery) {
                     fetchCategorySources(state.searchQuery, CATEGORIES[state.activeCat] || CATEGORIES.all, 1, false);
                 }
@@ -2577,9 +3194,8 @@
             });
 
             document.addEventListener("click", (e) => {
-                if (!el.sortDropdown.contains(e.target)) {
-                    closeSortMenu();
-                }
+                if (!el.sortDropdown.contains(e.target)) closeSortMenu();
+                if (!el.searchBoxWrap.contains(e.target)) closeSuggestions();
             });
 
             el.loadMoreBtn.addEventListener("click", () => {
@@ -2593,10 +3209,36 @@
                 renderHistory();
             });
 
+            el.scrollTopBtn.addEventListener("click", () => {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+
+            window.addEventListener("scroll", () => {
+                el.scrollTopBtn.classList.toggle("visible", window.scrollY > 360);
+            }, { passive: true });
+
+            window.addEventListener("popstate", () => {
+                const params = new URLSearchParams(window.location.search);
+                const pQ = params.get("q");
+                const pCat = params.get("cat");
+                const pSort = params.get("sort");
+
+                updateSortUI(pSort && SORT_LABELS[pSort] ? pSort : "relevance");
+
+                if (!pQ) {
+                    resetToHome(false);
+                } else {
+                    el.searchInput.value = pQ;
+                    el.clearBtn.classList.remove("hidden");
+                    runSearch(pQ, pCat && CATEGORIES[pCat] ? pCat : null, false);
+                }
+            });
+
             document.addEventListener("keydown", (e) => {
                 if (e.key === "Escape") {
                     closeSortMenu();
-                } else if (e.key === "/" && document.activeElement !== el.searchInput) {
+                    closeSuggestions();
+                } else if (e.key === "/" && document.activeElement !== el.searchInput && document.activeElement?.tagName !== "INPUT") {
                     e.preventDefault();
                     el.searchInput.focus();
                     el.searchInput.select();
@@ -2616,7 +3258,7 @@
             if (pQ) {
                 el.searchInput.value = pQ;
                 el.clearBtn.classList.remove("hidden");
-                runSearch(pQ, pCat && CATEGORIES[pCat] ? pCat : null);
+                runSearch(pQ, pCat && CATEGORIES[pCat] ? pCat : null, false);
             }
         })();
     </script>
